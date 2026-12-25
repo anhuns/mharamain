@@ -85,7 +85,7 @@
     </div>
 
     <!-- Demo Time Indicator Badge -->
-    <div id="demo-badge" class="hidden absolute top-3 left-44 z-30 items-center gap-2 rounded-full bg-amber-500/90 text-slate-950 px-3 py-1 text-xs font-bold shadow-lg">
+    <div id="demo-badge" class="hidden absolute top-3 left-64 z-30 items-center gap-2 rounded-full bg-amber-500/90 text-slate-950 px-3 py-1 text-xs font-bold shadow-lg">
       <span>🧪 โหมดจำลองเวลา</span>
       <button id="btn-reset-demo" type="button" class="underline hover:text-black cursor-pointer">กลับเวลาจริง</button>
     </div>
@@ -238,7 +238,7 @@
       </div>
       <div class="flex-1 overflow-hidden relative">
         <div id="ticker-text" class="animate-ticker text-xs lg:text-sm text-emerald-100 font-medium">
-          ท่านนบี ﷺ ได้อธิบายความสำคัญของหัวใจไว้อย่างชัดเจนในหะดีษที่ว่า “แท้จริงในร่างกายมีชิ้นเนื้อก้อนหนึ่ง หากมันดี ร่างกายทั้งหมดก็จะดีตามไปด้วย” • ขออัลลอฮ์ทรงตอบรับการละหมาดและคุณงามความดี of ทุกท่าน
+          ท่านนบี ﷺ ได้อธิบายความสำคัญของหัวใจไว้อย่างชัดเจนในหะดีษที่ว่า “แท้จริงในร่างกายมีชิ้นเนื้อก้อนหนึ่ง หากมันดี ร่างกายทั้งหมดก็จะดีตามไปด้วย” • ขออัลลอฮ์ทรงตอบรับการละหมาดและคุณงามความดีของทุกท่าน
         </div>
       </div>
     </footer>
@@ -264,7 +264,7 @@
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-950/50">
         <div>
           <h2 class="text-lg font-bold text-white">⚙️ ตั้งค่าหน้าจอตารางละหมาดมัสยิด</h2>
-          <p class="text-xs text-slate-400">บันทึกอัตโนมัติลงเครื่อง (localStorage) สำหรับจอทีวี</p>
+          <p class="text-xs text-slate-400">ซิงค์ข้อมูลอัตโนมัติผ่าน Firebase Realtime Database</p>
         </div>
         <button id="btn-close-settings" type="button" class="rounded-xl bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-sm text-slate-200 cursor-pointer">✕ ปิด</button>
       </div>
@@ -420,13 +420,13 @@
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-semibold text-emerald-300">🖼️ โปสเตอร์ประชาสัมพันธ์ / สไลด์</h3>
-            <label class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-955 font-semibold px-3 py-1.5 text-xs cursor-pointer">
+            <label class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold px-3 py-1.5 text-xs cursor-pointer">
               + อัปโหลดรูปจากเครื่อง
               <input id="cfg-poster-upload" type="file" accept="image/*" multiple class="hidden" />
             </label>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">URL รูปภาพสไลด์ (คั่นด้วยบรรทัดใหม่)</label>
+            <label class="block text-xs text-slate-400 mb-1">URL รูปภาพสไลด์ หรือชื่อไฟล์ใน GitHub (คั่นด้วยบรรทัดใหม่)</label>
             <textarea id="cfg-poster-urls" rows="3" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-xs font-mono text-slate-200 outline-none focus:border-emerald-500"></textarea>
           </div>
         </div>
@@ -452,7 +452,7 @@
               <input id="cfg-account-number" type="text" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-1.5 font-mono" />
             </div>
             <div class="sm:col-span-2 flex items-center gap-2">
-              <input id="cfg-qr-url" type="text" placeholder="URL รูป QR Code (เว้นว่างจะสร้าง QR อัตโนมัติ)" class="flex-1 rounded-xl bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs font-mono" />
+              <input id="cfg-qr-url" type="text" placeholder="URL รูป QR Code หรือชื่อไฟล์ (เว้นว่างจะสร้าง QR อัตโนมัติ)" class="flex-1 rounded-xl bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs font-mono" />
               <label class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 text-xs cursor-pointer shrink-0">
                 อัปโหลด QR
                 <input id="cfg-qr-upload" type="file" accept="image/*" class="hidden" />
@@ -461,9 +461,14 @@
           </div>
         </div>
 
-        <!-- 5. Ticker & Preview/Demo Time -->
+        <!-- 5. Ticker, Sound Test & Preview/Demo Time -->
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-3">
-          <h3 class="font-semibold text-emerald-300">📢 แถบข้อความวิ่ง &amp; ทดสอบจำลองเวลา (Preview/Demo)</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-semibold text-emerald-300">📢 แถบข้อความวิ่ง, เสียงเตือน &amp; ทดสอบจำลองเวลา</h3>
+            <button id="btn-test-sound" type="button" class="rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-300 px-3 py-1.5 text-xs font-bold cursor-pointer">
+              🔊 ทดสอบเสียงเตือนอาซาน
+            </button>
+          </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">ข้อความ Ticker ด้านล่าง</label>
             <input id="cfg-ticker" type="text" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2" />
@@ -522,6 +527,7 @@
   <script>
     const STORAGE_KEY = 'mosque_tv_config_v1';
     const ADMIN_PIN = '7426'; // เปลี่ยนรหัส PIN แอดมินได้ที่นี่
+    const FIREBASE_DB_URL = 'https://mharamain-default-rtdb.asia-southeast1.firebasedatabase.app/config.json';
 
     function checkIsAdmin() {
       return new URLSearchParams(window.location.search).get('admin') === '1';
@@ -573,7 +579,7 @@
     };
 
     const DEFAULT_CONFIG = {
-      mosqueAr: 'مسجد الحرمين-جامعة فطاني ',
+      mosqueAr: 'مسجد الحرمين- فطاني ',
       mosqueTh: 'มัสยิดอัลฮารอมัยน์',
       lat: 6.8689,
       lng: 101.3706,
@@ -594,7 +600,7 @@
       accountNumber: '003-02-022540',
       qrUrl: '',
       ticker: 'ท่านนบี ﷺ ได้อธิบายความสำคัญของหัวใจไว้อย่างชัดเจนในหะดีษที่ว่า “แท้จริงในร่างกายมีชิ้นเนื้อก้อนหนึ่ง หากมันดี ร่างกายทั้งหมดก็จะดีตามไปด้วย” • ขออัลลอฮ์ทรงตอบรับการละหมาดและคุณงามความดีของทุกท่าน',
-      tickerSpeed: 35,
+      tickerSpeed: 55,
       demoTime: ''
     };
 
@@ -614,6 +620,7 @@
     let soundEnabled = false;
     let audioCtx = null;
     let lastAlertedSlot = '';
+    let lastServerJson = '';
 
     function playChimeSound() {
       try {
@@ -640,7 +647,7 @@
     }
 
     function triggerAdhanAlert(prayerLabel, forcePlay = false) {
-      showToast("🕌 เข้าเวลาละหมาด " + prayerLabel + " แล้ว");
+      showToast('🕌 เข้าเวลาละหมาด ' + prayerLabel + ' แล้ว');
       if (!soundEnabled && !forcePlay) return;
       const audioEl = document.getElementById('adhan-audio');
       if (audioEl && audioEl.getAttribute('src')) {
@@ -690,23 +697,23 @@
       }
     }
 
-    // นำลิงก์จาก Firebase Realtime Database มาวางแทนที่ด้านล่างนี้ (ต้องลงท้ายด้วย /config.json)
-    const FIREBASE_DB_URL = 'https://mharamain-default-rtdb.asia-southeast1.firebasedatabase.app/config.json';
-
     async function loadServerConfig() {
-      if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes('YOUR-PROJECT-ID')) return false;
       try {
         const res = await fetch(`${FIREBASE_DB_URL}?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return false;
         const data = await res.json();
-        if (data && typeof data === 'object' && data.mosqueTh) {
-          config = mergeConfig(data);
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (_) {}
-          applyStaticConfigToUI();
-          fetchPrayerTimes();
-          updateClocksAndCountdown();
-          return true;
-        }
+        if (!data || typeof data !== 'object' || !data.mosqueTh) return false;
+
+        const incomingJson = JSON.stringify(data);
+        if (incomingJson === lastServerJson) return true; // ไม่มีการเปลี่ยนแปลง ไม่ต้องรีโหลดหน้าจอ
+        lastServerJson = incomingJson;
+
+        config = mergeConfig(data);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (_) {}
+        applyStaticConfigToUI();
+        fetchPrayerTimes();
+        updateClocksAndCountdown();
+        return true;
       } catch (err) {
         console.info('Firebase load failed, using localStorage.', err);
       }
@@ -714,32 +721,40 @@
     }
 
     async function saveConfig() {
+      const payload = JSON.stringify(config);
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+        localStorage.setItem(STORAGE_KEY, payload);
       } catch (err) {
         console.warn('localStorage full or unavailable:', err);
-      }
-
-      if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes('YOUR-PROJECT-ID')) {
-        showToast('กรุณาใส่ลิงก์ Firebase ในโค้ดก่อน', 'warn');
-        return false;
       }
 
       try {
         const res = await fetch(FIREBASE_DB_URL, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(config)
+          body: payload
         });
         if (!res.ok) {
-          showToast('บันทึกลง Firebase ไม่สำเร็จ (เช็กสิทธิ์ Rules)', 'warn');
+          showToast('บันทึกลง Firebase ไม่สำเร็จ (กรุณาเช็ก Rules ใน Firebase)', 'warn');
           return false;
         }
+        lastServerJson = payload;
         return true;
       } catch (err) {
         showToast('เชื่อมต่อ Firebase ไม่ได้ บันทึกลงเครื่องไว้ชั่วคราว', 'warn');
         return false;
       }
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-message');
+      icon.textContent = type === 'warn' ? '⚠️' : '✅';
+      text.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => box.classList.add('hidden'), 3200);
     }
 
     function clampTickerSpeed(val) {
@@ -862,7 +877,7 @@
       };
 
       dots.innerHTML = list.map((_, i) => `
-        <button type="button" data-slide="${i}" class="slide-dot h-2 rounded-full transition-all cursor-pointer ${
+        <button type="button" data-slide="\${i}" class="slide-dot h-2 rounded-full transition-all cursor-pointer \${
           i === slideIndex ? 'w-6 bg-emerald-400' : 'w-2 bg-white/40 hover:bg-white/70'
         }"></button>
       `).join('');
@@ -919,7 +934,7 @@
           Isha: '19:17'
         };
         document.getElementById('sunrise-time').textContent = getAdjustedTime('Sunrise');
-        document.getElementById('hijri-date').textContent = 'รجب ١٤٤٨ هـ';
+        document.getElementById('hijri-date').textContent = 'رجب ١٤٤٨ هـ';
         document.getElementById('hijri-date-th').textContent = 'โหมดออฟไลน์ (เวลาประมาณการ)';
         showToast('เชื่อมต่อ API ไม่ได้ ใช้เวลาสำรองชั่วคราว', 'warn');
         renderPrayerCards();
@@ -1020,368 +1035,4 @@
       const secDeg = s * 6;
       const minDeg = m * 6 + s * 0.1;
       const hrDeg = ((h % 12) + m / 60) * 30;
-      document.getElementById('second-hand').setAttribute('transform', `rotate(${secDeg} 50 50)`);
-      document.getElementById('minute-hand').setAttribute('transform', `rotate(${minDeg} 50 50)`);
-      document.getElementById('hour-hand').setAttribute('transform', `rotate(${hrDeg} 50 50)`);
-
-      if (!timings) return;
-      const status = getScheduleStatus(now);
-      const diffMs = Math.max(0, status.nextDate - now);
-      const dh = pad(Math.floor(diffMs / 3600000));
-      const dm = pad(Math.floor((diffMs % 3600000) / 60000));
-      const ds = pad(Math.floor((diffMs % 60000) / 1000));
-
-      const def = PRAYER_DEFS.find(p => p.key === status.nextKey) || PRAYER_DEFS[2];
-      const isFriday = now.getDay() === 5;
-      const nextLabel = (def.key === 'Dhuhr' && isFriday) ? 'ญุมุอะฮ์' : def.th;
-      const nextIqamah = (def.key === 'Dhuhr' && isFriday)
-        ? config.jumuahIqamah
-        : addMinutes(status.nextAdhan, config.iqamah[def.key]);
-
-      document.getElementById('next-prayer-label').textContent = nextLabel;
-      document.getElementById('next-adhan-time').textContent = status.nextAdhan;
-      document.getElementById('next-iqamah-time').textContent = nextIqamah;
-      document.getElementById('countdown-display').innerHTML =
-        `${dh}<span class="text-lg lg:text-2xl text-emerald-300 mx-0.5">H</span>:${dm}<span class="text-lg lg:text-2xl text-emerald-300 mx-0.5">M</span>:${ds}<span class="text-lg lg:text-2xl text-emerald-300 mx-0.5">S</span>`;
-
-      if (s === 0) {
-        renderPrayerCards();
-      }
-      checkAdhanAlert(now);
-    }
-
-    function initClockTicks() {
-      const group = document.getElementById('clock-ticks');
-      let lines = '';
-      for (let i = 0; i < 12; i++) {
-        const angle = (i * 30 * Math.PI) / 180;
-        const r1 = i % 3 === 0 ? 37 : 40;
-        const r2 = 43;
-        const x1 = 50 + r1 * Math.sin(angle);
-        const y1 = 50 - r1 * Math.cos(angle);
-        const x2 = 50 + r2 * Math.sin(angle);
-        const y2 = 50 - r2 * Math.cos(angle);
-        lines += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke-width="${i % 3 === 0 ? '2.5' : '1.2'}" />`;
-      }
-      group.innerHTML = lines;
-    }
-
-    // Settings Modal Handlers
-    function openSettings() {
-      if (!checkIsAdmin()) return;
-      const pinModal = document.getElementById('pin-modal');
-      const pinInput = document.getElementById('pin-input');
-      pinInput.value = '';
-      pinModal.classList.remove('hidden');
-      pinModal.classList.add('flex');
-      setTimeout(() => pinInput.focus(), 100);
-    }
-
-    function showSettingsModal() {
-      try {
-        document.getElementById('cfg-mosque-th').value = config.mosqueTh || '';
-        document.getElementById('cfg-mosque-ar').value = config.mosqueAr || '';
-        document.getElementById('cfg-method').value = String(config.method || 11);
-        document.getElementById('cfg-logo-url').value = config.logoUrl || '';
-        document.getElementById('cfg-iq-fajr').value = config.iqamah?.Fajr ?? 17;
-        document.getElementById('cfg-iq-dhuhr').value = config.iqamah?.Dhuhr ?? 15;
-        document.getElementById('cfg-iq-asr').value = config.iqamah?.Asr ?? 19;
-        document.getElementById('cfg-iq-maghrib').value = config.iqamah?.Maghrib ?? 13;
-        document.getElementById('cfg-iq-isha').value = config.iqamah?.Isha ?? 18;
-        document.getElementById('cfg-adj-fajr').value = config.adhanOffset?.Fajr || 0;
-        document.getElementById('cfg-adj-sunrise').value = config.adhanOffset?.Sunrise || 0;
-        document.getElementById('cfg-adj-dhuhr').value = config.adhanOffset?.Dhuhr || 0;
-        document.getElementById('cfg-adj-asr').value = config.adhanOffset?.Asr || 0;
-        document.getElementById('cfg-adj-maghrib').value = config.adhanOffset?.Maghrib || 0;
-        document.getElementById('cfg-adj-isha').value = config.adhanOffset?.Isha || 0;
-        document.getElementById('cfg-jumuah-khutbah').value = config.jumuahKhutbah || '12:30';
-        document.getElementById('cfg-jumuah-iqamah').value = config.jumuahIqamah || '12:50';
-        document.getElementById('cfg-poster-urls').value = (config.posters || []).join('\n');
-        document.getElementById('cfg-donation-note').value = config.donationNote || '';
-        document.getElementById('cfg-bank-name').value = config.bankName || '';
-        document.getElementById('cfg-account-name').value = config.accountName || '';
-        document.getElementById('cfg-account-number').value = config.accountNumber || '';
-        document.getElementById('cfg-qr-url').value = config.qrUrl || '';
-        document.getElementById('cfg-ticker').value = config.ticker || '';
-        const speedVal = clampTickerSpeed(config.tickerSpeed);
-        document.getElementById('cfg-ticker-speed').value = speedVal;
-        updateTickerSpeedPreview(speedVal);
-
-        const citySelect = document.getElementById('cfg-city');
-        const matched = Array.from(citySelect.options).find(opt => opt.value.endsWith(config.cityLabel));
-        if (matched) citySelect.value = matched.value;
-      } catch (err) {
-        console.error('Load settings error:', err);
-      }
-
-      const modal = document.getElementById('settings-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeSettings() {
-      const modal = document.getElementById('settings-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function bindEvents() {
-      const isAdmin = checkIsAdmin();
-      const openBtn = document.getElementById('btn-open-settings');
-      if (isAdmin) {
-        openBtn.classList.remove('hidden');
-        openBtn.classList.add('flex');
-      }
-
-      openBtn.addEventListener('click', openSettings);
-      document.getElementById('btn-close-settings').addEventListener('click', closeSettings);
-      document.getElementById('btn-cancel-settings').addEventListener('click', closeSettings);
-
-      // PIN Modal Events
-      const pinModal = document.getElementById('pin-modal');
-      const pinInput = document.getElementById('pin-input');
-
-      const verifyPin = () => {
-        if (pinInput.value.trim() === ADMIN_PIN) {
-          pinModal.classList.add('hidden');
-          pinModal.classList.remove('flex');
-          showSettingsModal();
-        } else {
-          showToast('รหัส PIN ไม่ถูกต้อง', 'warn');
-          pinInput.value = '';
-          pinInput.focus();
-        }
-      };
-
-      document.getElementById('btn-pin-submit').addEventListener('click', verifyPin);
-      document.getElementById('btn-pin-cancel').addEventListener('click', () => {
-        pinModal.classList.add('hidden');
-        pinModal.classList.remove('flex');
-      });
-      pinInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') verifyPin();
-      });
-
-      document.getElementById('btn-toggle-sound').addEventListener('click', () => {
-        soundEnabled = !soundEnabled;
-        document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
-        document.getElementById('sound-label').textContent = soundEnabled ? 'เปิดเสียง' : 'ปิดเสียง';
-        if (soundEnabled) {
-          playChimeSound();
-          showToast('เปิดเสียงเตือนเข้าเวลาอาซานแล้ว');
-        } else {
-          const audioEl = document.getElementById('adhan-audio');
-          if (audioEl) audioEl.pause();
-          showToast('ปิดเสียงเตือนแล้ว', 'warn');
-        }
-      });
-
-      // ซ่อน/แสดงปุ่มลอยเสียงร่วมกับ HUD
-      document.getElementById('btn-toggle-hud').addEventListener('click', () => {
-        const soundBtn = document.getElementById('btn-toggle-sound');
-        if (soundBtn) soundBtn.classList.toggle('hidden', !hudVisible);
-      });
-
-      document.getElementById('btn-fullscreen').addEventListener('click', async () => {
-        try {
-          if (!document.fullscreenElement) {
-            await document.documentElement.requestFullscreen();
-          } else {
-            await document.exitFullscreen();
-          }
-        } catch (err) {
-          showToast('ไม่สามารถสลับโหมดเต็มจอได้ในเบราว์เซอร์นี้', 'warn');
-        }
-      });
-
-      document.getElementById('btn-toggle-hud').addEventListener('click', () => {
-        hudVisible = !hudVisible;
-        const fsBtn = document.getElementById('btn-fullscreen');
-        const icon = document.getElementById('hud-icon');
-
-        if (isAdmin) {
-          openBtn.classList.toggle('hidden', !hudVisible);
-          openBtn.classList.toggle('flex', hudVisible);
-        }
-        fsBtn.classList.toggle('hidden', !hudVisible);
-        icon.textContent = hudVisible ? '👁️' : '⚙️';
-      });
-
-      document.getElementById('btn-prev-slide').addEventListener('click', () => {
-        slideIndex = (slideIndex - 1 + config.posters.length) % config.posters.length;
-        renderSlides();
-      });
-      document.getElementById('btn-next-slide').addEventListener('click', () => {
-        slideIndex = (slideIndex + 1) % config.posters.length;
-        renderSlides();
-      });
-
-      document.getElementById('cfg-gps-btn').addEventListener('click', () => {
-        if (!navigator.geolocation) {
-          showToast('เบราว์เซอร์ไม่รองรับ GPS', 'warn');
-          return;
-        }
-        navigator.geolocation.getCurrentPosition(
-          pos => {
-            config.lat = Number(pos.coords.latitude.toFixed(4));
-            config.lng = Number(pos.coords.longitude.toFixed(4));
-            config.cityLabel = `GPS (${config.lat}, ${config.lng})`;
-            showToast(`อัปเดตพิกัด GPS: ${config.cityLabel}`);
-            fetchPrayerTimes();
-          },
-          () => showToast('ไม่สามารถเข้าถึง GPS ได้', 'warn')
-        );
-      });
-
-      document.getElementById('cfg-poster-upload').addEventListener('change', async (e) => {
-        const files = Array.from(e.target.files || []);
-        if (!files.length) return;
-        const readers = files.map(file => new Promise(resolve => {
-          const r = new FileReader();
-          r.onload = () => resolve(r.result);
-          r.readAsDataURL(file);
-        }));
-        const dataUrls = await Promise.all(readers);
-        const ta = document.getElementById('cfg-poster-urls');
-        const existing = ta.value.trim() ? ta.value.trim().split('\n') : [];
-        ta.value = [...existing, ...dataUrls].join('\n');
-        showToast(`เพิ่มรูปโปสเตอร์ ${files.length} ไฟล์แล้ว`);
-      });
-
-      document.getElementById('cfg-qr-upload').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const r = new FileReader();
-        r.onload = () => {
-          document.getElementById('cfg-qr-url').value = r.result;
-          showToast('อัปโหลดรูป QR สำเร็จ');
-        };
-        r.readAsDataURL(file);
-      });
-
-      document.querySelectorAll('.demo-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          config.demoTime = btn.dataset.demo || '';
-          saveConfig();
-          applyStaticConfigToUI();
-          renderPrayerCards();
-          updateClocksAndCountdown();
-          showToast(config.demoTime ? `จำลองเวลา ${config.demoTime} น.` : 'กลับสู่เวลาจริงแล้ว');
-        });
-      });
-
-      document.getElementById('cfg-ticker-speed').addEventListener('input', (e) => {
-        updateTickerSpeedPreview(e.target.value);
-      });
-      document.querySelectorAll('.ticker-speed-preset').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const speed = clampTickerSpeed(btn.dataset.speed);
-          document.getElementById('cfg-ticker-speed').value = speed;
-          updateTickerSpeedPreview(speed);
-        });
-      });
-
-      document.querySelectorAll('.offset-step-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const input = document.getElementById(btn.dataset.offsetTarget);
-          if (!input) return;
-          const step = Number(btn.dataset.step) || 0;
-          input.value = clampOffset(Number(input.value || 0) + step);
-        });
-      });
-
-      document.getElementById('btn-reset-adhan-offsets').addEventListener('click', () => {
-        ['cfg-adj-fajr', 'cfg-adj-sunrise', 'cfg-adj-dhuhr', 'cfg-adj-asr', 'cfg-adj-maghrib', 'cfg-adj-isha'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.value = 0;
-        });
-        showToast('รีเซ็ตค่าชดเชยเวลาอาซานเป็น 0 นาทีแล้ว (กดบันทึกเพื่อใช้งาน)');
-      });
-
-      document.getElementById('btn-reset-demo').addEventListener('click', () => {
-        config.demoTime = '';
-        saveConfig();
-        applyStaticConfigToUI();
-        renderPrayerCards();
-        updateClocksAndCountdown();
-      });
-
-      document.getElementById('btn-reset-defaults').addEventListener('click', async () => {
-        config = structuredClone(DEFAULT_CONFIG);
-        await saveConfig();
-        slideIndex = 0;
-        applyStaticConfigToUI();
-        fetchPrayerTimes();
-        closeSettings();
-        showToast('คืนค่าเริ่มต้นเรียบร้อยแล้ว');
-      });
-
-      document.getElementById('btn-save-settings').addEventListener('click', async () => {
-        const cityVal = document.getElementById('cfg-city').value;
-        const [lat, lng, ...nameParts] = cityVal.split(',');
-        const cityName = nameParts.join(',');
-
-        config.mosqueTh = document.getElementById('cfg-mosque-th').value.trim() || DEFAULT_CONFIG.mosqueTh;
-        config.mosqueAr = document.getElementById('cfg-mosque-ar').value.trim() || DEFAULT_CONFIG.mosqueAr;
-        config.lat = Number(lat) || DEFAULT_CONFIG.lat;
-        config.lng = Number(lng) || DEFAULT_CONFIG.lng;
-        config.cityLabel = cityName || DEFAULT_CONFIG.cityLabel;
-        config.method = Number(document.getElementById('cfg-method').value) || 11;
-        config.logoUrl = document.getElementById('cfg-logo-url').value.trim();
-
-        config.iqamah = {
-          Fajr: Number(document.getElementById('cfg-iq-fajr').value) || 0,
-          Dhuhr: Number(document.getElementById('cfg-iq-dhuhr').value) || 0,
-          Asr: Number(document.getElementById('cfg-iq-asr').value) || 0,
-          Maghrib: Number(document.getElementById('cfg-iq-maghrib').value) || 0,
-          Isha: Number(document.getElementById('cfg-iq-isha').value) || 0
-        };
-        config.adhanOffset = {
-          Fajr: clampOffset(document.getElementById('cfg-adj-fajr').value),
-          Sunrise: clampOffset(document.getElementById('cfg-adj-sunrise').value),
-          Dhuhr: clampOffset(document.getElementById('cfg-adj-dhuhr').value),
-          Asr: clampOffset(document.getElementById('cfg-adj-asr').value),
-          Maghrib: clampOffset(document.getElementById('cfg-adj-maghrib').value),
-          Isha: clampOffset(document.getElementById('cfg-adj-isha').value)
-        };
-        config.jumuahKhutbah = document.getElementById('cfg-jumuah-khutbah').value || '12:30';
-        config.jumuahIqamah = document.getElementById('cfg-jumuah-iqamah').value || '12:50';
-
-        const posters = document.getElementById('cfg-poster-urls').value
-          .split('\n')
-          .map(s => s.trim())
-          .filter(Boolean);
-        config.posters = posters.length ? posters : structuredClone(DEFAULT_CONFIG.posters);
-
-        config.donationNote = document.getElementById('cfg-donation-note').value.trim();
-        config.bankName = document.getElementById('cfg-bank-name').value.trim();
-        config.accountName = config.accountName;
-        config.accountNumber = document.getElementById('cfg-account-number').value.trim();
-        config.qrUrl = document.getElementById('cfg-qr-url').value.trim();
-        config.ticker = document.getElementById('cfg-ticker').value.trim() || DEFAULT_CONFIG.ticker;
-        config.tickerSpeed = clampTickerSpeed(document.getElementById('cfg-ticker-speed').value);
-
-        const savedServer = await saveConfig();
-        slideIndex = 0;
-        applyStaticConfigToUI();
-        fetchPrayerTimes();
-        closeSettings();
-        showToast(savedServer ? 'บันทึกการตั้งค่าลงเซิร์ฟเวอร์เรียบร้อย' : 'บันทึกการตั้งค่าลงเครื่องเรียบร้อย');
-      });
-    }
-
-    window.addEventListener('DOMContentLoaded', async () => {
-      initClockTicks();
-      bindEvents();
-      applyStaticConfigToUI();
-      await loadServerConfig();
-      fetchPrayerTimes();
-      updateClocksAndCountdown();
-      setInterval(updateClocksAndCountdown, 1000);
-      setInterval(fetchPrayerTimes, 6 * 60 * 60 * 1000);
-      // เช็กค่าตั้งค่าใหม่จาก Firebase อัตโนมัติทุก 1 นาที
-      setInterval(loadServerConfig, 60 * 1000);
-    });
-  </script>
-</body>
-</html>
+      document.getElementById('second-hand').setAttribute('transform', `rotate(${s
