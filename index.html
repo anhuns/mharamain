@@ -426,7 +426,7 @@
             </label>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">URL รูปภาพสไลด์ หรือชื่อไฟล์ใน GitHub (คั่นด้วยบรรทัดใหม่)</label>
+            <label class="block text-xs text-slate-400 mb-1">URL รูปภาพสไลด์ (คั่นด้วยบรรทัดใหม่)</label>
             <textarea id="cfg-poster-urls" rows="3" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-xs font-mono text-slate-200 outline-none focus:border-emerald-500"></textarea>
           </div>
         </div>
@@ -452,7 +452,7 @@
               <input id="cfg-account-number" type="text" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-1.5 font-mono" />
             </div>
             <div class="sm:col-span-2 flex items-center gap-2">
-              <input id="cfg-qr-url" type="text" placeholder="URL รูป QR Code หรือชื่อไฟล์ (เว้นว่างจะสร้าง QR อัตโนมัติ)" class="flex-1 rounded-xl bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs font-mono" />
+              <input id="cfg-qr-url" type="text" placeholder="URL รูป QR Code (เว้นว่างจะสร้าง QR อัตโนมัติ)" class="flex-1 rounded-xl bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs font-mono" />
               <label class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 text-xs cursor-pointer shrink-0">
                 อัปโหลด QR
                 <input id="cfg-qr-upload" type="file" accept="image/*" class="hidden" />
@@ -522,7 +522,6 @@
   <script>
     const STORAGE_KEY = 'mosque_tv_config_v1';
     const ADMIN_PIN = '7426'; // เปลี่ยนรหัส PIN แอดมินได้ที่นี่
-    const FIREBASE_DB_URL = 'https://mharamain-default-rtdb.asia-southeast1.firebasedatabase.app/config.json';
 
     function checkIsAdmin() {
       return new URLSearchParams(window.location.search).get('admin') === '1';
@@ -575,7 +574,7 @@
 
     const DEFAULT_CONFIG = {
       mosqueAr: 'مسجد الحرمين- فطاني ',
-      mosqueTh: 'มัสยิดอัลฮารอมัยน์ มฟน.',
+      mosqueTh: 'มัสยิดอัลฮารอมัยน์',
       lat: 6.8689,
       lng: 101.3706,
       cityLabel: 'ยะรัง, ปัตตานี',
@@ -594,8 +593,8 @@
       accountName: 'มะอาดนัน สายอตูลง เพื่อ มัสยิดอัลฮารอมัยน์',
       accountNumber: '003-02-022540',
       qrUrl: '',
-      ticker: 'ท่านนบี ﷺ ได้อธิบายความสำคัญของหัวใจไว้อย่างชัดเจนในหะดีษที่ว่า “แท้จริงในร่างกายมีชิ้นเนื้อก้อนหนึ่ง หากมันดี ร่างกายทั้งหมดก็จะดีตามไปด้วย” • ขออัลลอฮ์ทรงตอบรับการละหมาดและคุณงามความดี of ทุกท่าน',
-      tickerSpeed: 35,
+      ticker: 'ท่านนบี ﷺ ได้อธิบายความสำคัญของหัวใจไว้อย่างชัดเจนในหะดีษที่ว่า “แท้จริงในร่างกายมีชิ้นเนื้อก้อนหนึ่ง หากมันดี ร่างกายทั้งหมดก็จะดีตามไปด้วย” • ขออัลลอฮ์ทรงตอบรับการละหมาดและคุณงามความดีของทุกท่าน',
+      tickerSpeed: 55,
       demoTime: ''
     };
 
@@ -615,7 +614,6 @@
     let soundEnabled = false;
     let audioCtx = null;
     let lastAlertedSlot = '';
-    let lastServerJson = '';
 
     function playChimeSound() {
       try {
@@ -642,7 +640,7 @@
     }
 
     function triggerAdhanAlert(prayerLabel, forcePlay = false) {
-      showToast('🕌 เข้าเวลาละหมาด ' + prayerLabel + ' แล้ว');
+      showToast("🕌 เข้าเวลาละหมาด " + prayerLabel + " แล้ว");
       if (!soundEnabled && !forcePlay) return;
       const audioEl = document.getElementById('adhan-audio');
       if (audioEl && audioEl.getAttribute('src')) {
@@ -692,23 +690,23 @@
       }
     }
 
+    // นำลิงก์จาก Firebase Realtime Database มาวางแทนที่ด้านล่างนี้ (ต้องลงท้ายด้วย /config.json)
+    const FIREBASE_DB_URL = 'https://mharamain-default-rtdb.asia-southeast1.firebasedatabase.app/config.json';
+
     async function loadServerConfig() {
+      if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes('YOUR-PROJECT-ID')) return false;
       try {
         const res = await fetch(`${FIREBASE_DB_URL}?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return false;
         const data = await res.json();
-        if (!data || typeof data !== 'object' || !data.mosqueTh) return false;
-
-        const incomingJson = JSON.stringify(data);
-        if (incomingJson === lastServerJson) return true;
-        lastServerJson = incomingJson;
-
-        config = mergeConfig(data);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (_) {}
-        applyStaticConfigToUI();
-        fetchPrayerTimes();
-        updateClocksAndCountdown();
-        return true;
+        if (data && typeof data === 'object' && data.mosqueTh) {
+          config = mergeConfig(data);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (_) {}
+          applyStaticConfigToUI();
+          fetchPrayerTimes();
+          updateClocksAndCountdown();
+          return true;
+        }
       } catch (err) {
         console.info('Firebase load failed, using localStorage.', err);
       }
@@ -716,24 +714,27 @@
     }
 
     async function saveConfig() {
-      const payload = JSON.stringify(config);
       try {
-        localStorage.setItem(STORAGE_KEY, payload);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
       } catch (err) {
         console.warn('localStorage full or unavailable:', err);
+      }
+
+      if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes('YOUR-PROJECT-ID')) {
+        showToast('กรุณาใส่ลิงก์ Firebase ในโค้ดก่อน', 'warn');
+        return false;
       }
 
       try {
         const res = await fetch(FIREBASE_DB_URL, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: payload
+          body: JSON.stringify(config)
         });
         if (!res.ok) {
-          showToast('บันทึกลง Firebase ไม่สำเร็จ (กรุณาเช็ก Rules ใน Firebase)', 'warn');
+          showToast('บันทึกลง Firebase ไม่สำเร็จ (เช็กสิทธิ์ Rules)', 'warn');
           return false;
         }
-        lastServerJson = payload;
         return true;
       } catch (err) {
         showToast('เชื่อมต่อ Firebase ไม่ได้ บันทึกลงเครื่องไว้ชั่วคราว', 'warn');
@@ -741,16 +742,6 @@
       }
     }
 
-    function showToast(msg, type = 'info') {
-      const box = document.getElementById('toast-box');
-      const icon = document.getElementById('toast-icon');
-      const text = document.getElementById('toast-message');
-      icon.textContent = type === 'warn' ? '⚠️' : '✅';
-      text.textContent = msg;
-      box.classList.remove('hidden');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => box.classList.add('hidden'), 3200);
-    }
 
     function clampTickerSpeed(val) {
       const num = parseInt(val, 10);
@@ -929,7 +920,7 @@
           Isha: '19:17'
         };
         document.getElementById('sunrise-time').textContent = getAdjustedTime('Sunrise');
-        document.getElementById('hijri-date').textContent = 'رجب ١٤٤٨ هـ';
+        document.getElementById('hijri-date').textContent = 'รجب ١٤٤٨ هـ';
         document.getElementById('hijri-date-th').textContent = 'โหมดออฟไลน์ (เวลาประมาณการ)';
         showToast('เชื่อมต่อ API ไม่ได้ ใช้เวลาสำรองชั่วคราว', 'warn');
         renderPrayerCards();
@@ -1184,13 +1175,6 @@
           if (audioEl) audioEl.pause();
           showToast('ปิดเสียงเตือนแล้ว', 'warn');
         }
-      });
-
-      document.getElementById('btn-test-sound').addEventListener('click', () => {
-        soundEnabled = true;
-        document.getElementById('sound-icon').textContent = '🔊';
-        document.getElementById('sound-label').textContent = 'เปิดเสียง';
-        triggerAdhanAlert('ทดสอบระบบเสียง', true);
       });
 
       // ซ่อน/แสดงปุ่มลอยเสียงร่วมกับ HUD
