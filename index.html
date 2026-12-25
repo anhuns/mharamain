@@ -85,7 +85,7 @@
     </div>
 
     <!-- Demo Time Indicator Badge -->
-    <div id="demo-badge" class="hidden absolute top-3 left-64 z-30 items-center gap-2 rounded-full bg-amber-500/90 text-slate-950 px-3 py-1 text-xs font-bold shadow-lg">
+    <div id="demo-badge" class="hidden absolute top-3 left-44 z-30 items-center gap-2 rounded-full bg-amber-500/90 text-slate-950 px-3 py-1 text-xs font-bold shadow-lg">
       <span>🧪 โหมดจำลองเวลา</span>
       <button id="btn-reset-demo" type="button" class="underline hover:text-black cursor-pointer">กลับเวลาจริง</button>
     </div>
@@ -133,8 +133,8 @@
             </div>
           </div>
           <div class="hidden sm:flex flex-col items-end shrink-0 text-right">
-            <span class="text-xs uppercase tracking-wider text-emerald-400 font-bold">.</span>
-            <span class="text-sm lg:text-base font-semibold text-white">.</span>
+            <span class="text-xs uppercase tracking-wider text-emerald-400 font-bold">Scan for Jariyah</span>
+            <span class="text-sm lg:text-base font-semibold text-white">สแกนร่วมบริจาค</span>
           </div>
         </div>
       </div>
@@ -238,7 +238,7 @@
       </div>
       <div class="flex-1 overflow-hidden relative">
         <div id="ticker-text" class="animate-ticker text-xs lg:text-sm text-emerald-100 font-medium">
-          ท่านนบี ﷺ ได้อธิบายความสำคัญของหัวใจไว้อย่างชัดเจนในหะดีษที่ว่า “แท้จริงในร่างกายมีชิ้นเนื้อก้อนหนึ่ง หากมันดี ร่างกายทั้งหมดก็จะดีตามไปด้วย” • ขออัลลอฮ์ทรงตอบรับการละหมาดและคุณงามความดีของทุกท่าน
+          ท่านนบี ﷺ ได้อธิบายความสำคัญของหัวใจไว้อย่างชัดเจนในหะดีษที่ว่า “แท้จริงในร่างกายมีชิ้นเนื้อก้อนหนึ่ง หากมันดี ร่างกายทั้งหมดก็จะดีตามไปด้วย” • ขออัลลอฮ์ทรงตอบรับการละหมาดและคุณงามความดี of ทุกท่าน
         </div>
       </div>
     </footer>
@@ -264,7 +264,7 @@
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-950/50">
         <div>
           <h2 class="text-lg font-bold text-white">⚙️ ตั้งค่าหน้าจอตารางละหมาดมัสยิด</h2>
-          <p class="text-xs text-slate-400">ซิงค์ข้อมูลอัตโนมัติผ่าน Firebase Realtime Database</p>
+          <p class="text-xs text-slate-400">บันทึกอัตโนมัติลงเครื่อง (localStorage) สำหรับจอทีวี</p>
         </div>
         <button id="btn-close-settings" type="button" class="rounded-xl bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-sm text-slate-200 cursor-pointer">✕ ปิด</button>
       </div>
@@ -420,13 +420,13 @@
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-semibold text-emerald-300">🖼️ โปสเตอร์ประชาสัมพันธ์ / สไลด์</h3>
-            <label class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold px-3 py-1.5 text-xs cursor-pointer">
+            <label class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-955 font-semibold px-3 py-1.5 text-xs cursor-pointer">
               + อัปโหลดรูปจากเครื่อง
               <input id="cfg-poster-upload" type="file" accept="image/*" multiple class="hidden" />
             </label>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">URL รูปภาพสไลด์ หรือชื่อไฟล์ใน GitHub (คั่นด้วยบรรทัดใหม่)</label>
+            <label class="block text-xs text-slate-400 mb-1">URL รูปภาพสไลด์ (คั่นด้วยบรรทัดใหม่)</label>
             <textarea id="cfg-poster-urls" rows="3" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-xs font-mono text-slate-200 outline-none focus:border-emerald-500"></textarea>
           </div>
         </div>
@@ -452,7 +452,7 @@
               <input id="cfg-account-number" type="text" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-1.5 font-mono" />
             </div>
             <div class="sm:col-span-2 flex items-center gap-2">
-              <input id="cfg-qr-url" type="text" placeholder="URL รูป QR Code หรือชื่อไฟล์ (เว้นว่างจะสร้าง QR อัตโนมัติ)" class="flex-1 rounded-xl bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs font-mono" />
+              <input id="cfg-qr-url" type="text" placeholder="URL รูป QR Code (เว้นว่างจะสร้าง QR อัตโนมัติ)" class="flex-1 rounded-xl bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs font-mono" />
               <label class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 text-xs cursor-pointer shrink-0">
                 อัปโหลด QR
                 <input id="cfg-qr-upload" type="file" accept="image/*" class="hidden" />
@@ -461,14 +461,9 @@
           </div>
         </div>
 
-        <!-- 5. Ticker, Sound Test & Preview/Demo Time -->
+        <!-- 5. Ticker & Preview/Demo Time -->
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-semibold text-emerald-300">📢 แถบข้อความวิ่ง, เสียงเตือน &amp; ทดสอบจำลองเวลา</h3>
-            <button id="btn-test-sound" type="button" class="rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-300 px-3 py-1.5 text-xs font-bold cursor-pointer">
-              🔊 ทดสอบเสียงเตือนอาซาน
-            </button>
-          </div>
+          <h3 class="font-semibold text-emerald-300">📢 แถบข้อความวิ่ง &amp; ทดสอบจำลองเวลา (Preview/Demo)</h3>
           <div>
             <label class="block text-xs text-slate-400 mb-1">ข้อความ Ticker ด้านล่าง</label>
             <input id="cfg-ticker" type="text" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2" />
@@ -527,7 +522,6 @@
   <script>
     const STORAGE_KEY = 'mosque_tv_config_v1';
     const ADMIN_PIN = '7426'; // เปลี่ยนรหัส PIN แอดมินได้ที่นี่
-    const FIREBASE_DB_URL = 'https://mharamain-default-rtdb.asia-southeast1.firebasedatabase.app/config.json';
 
     function checkIsAdmin() {
       return new URLSearchParams(window.location.search).get('admin') === '1';
@@ -579,7 +573,7 @@
     };
 
     const DEFAULT_CONFIG = {
-      mosqueAr: 'مسجد الحرمين-جامعة فطاني ',
+      mosqueAr: 'مسجد الحرمين- فطاني ',
       mosqueTh: 'มัสยิดอัลฮารอมัยน์',
       lat: 6.8689,
       lng: 101.3706,
@@ -600,7 +594,7 @@
       accountNumber: '003-02-022540',
       qrUrl: '',
       ticker: 'ท่านนบี ﷺ ได้อธิบายความสำคัญของหัวใจไว้อย่างชัดเจนในหะดีษที่ว่า “แท้จริงในร่างกายมีชิ้นเนื้อก้อนหนึ่ง หากมันดี ร่างกายทั้งหมดก็จะดีตามไปด้วย” • ขออัลลอฮ์ทรงตอบรับการละหมาดและคุณงามความดีของทุกท่าน',
-      tickerSpeed: 35,
+      tickerSpeed: 55,
       demoTime: ''
     };
 
@@ -620,7 +614,6 @@
     let soundEnabled = false;
     let audioCtx = null;
     let lastAlertedSlot = '';
-    let lastServerJson = '';
 
     function playChimeSound() {
       try {
@@ -647,7 +640,7 @@
     }
 
     function triggerAdhanAlert(prayerLabel, forcePlay = false) {
-      showToast('🕌 เข้าเวลาละหมาด ' + prayerLabel + ' แล้ว');
+      showToast("🕌 เข้าเวลาละหมาด " + prayerLabel + " แล้ว");
       if (!soundEnabled && !forcePlay) return;
       const audioEl = document.getElementById('adhan-audio');
       if (audioEl && audioEl.getAttribute('src')) {
@@ -697,23 +690,23 @@
       }
     }
 
+    // นำลิงก์จาก Firebase Realtime Database มาวางแทนที่ด้านล่างนี้ (ต้องลงท้ายด้วย /config.json)
+    const FIREBASE_DB_URL = 'https://mharamain-default-rtdb.asia-southeast1.firebasedatabase.app/config.json';
+
     async function loadServerConfig() {
+      if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes('YOUR-PROJECT-ID')) return false;
       try {
         const res = await fetch(`${FIREBASE_DB_URL}?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return false;
         const data = await res.json();
-        if (!data || typeof data !== 'object' || !data.mosqueTh) return false;
-
-        const incomingJson = JSON.stringify(data);
-        if (incomingJson === lastServerJson) return true; // ไม่มีการเปลี่ยนแปลง ไม่ต้องรีโหลดหน้าจอ
-        lastServerJson = incomingJson;
-
-        config = mergeConfig(data);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (_) {}
-        applyStaticConfigToUI();
-        fetchPrayerTimes();
-        updateClocksAndCountdown();
-        return true;
+        if (data && typeof data === 'object' && data.mosqueTh) {
+          config = mergeConfig(data);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (_) {}
+          applyStaticConfigToUI();
+          fetchPrayerTimes();
+          updateClocksAndCountdown();
+          return true;
+        }
       } catch (err) {
         console.info('Firebase load failed, using localStorage.', err);
       }
@@ -721,24 +714,27 @@
     }
 
     async function saveConfig() {
-      const payload = JSON.stringify(config);
       try {
-        localStorage.setItem(STORAGE_KEY, payload);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
       } catch (err) {
         console.warn('localStorage full or unavailable:', err);
+      }
+
+      if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes('YOUR-PROJECT-ID')) {
+        showToast('กรุณาใส่ลิงก์ Firebase ในโค้ดก่อน', 'warn');
+        return false;
       }
 
       try {
         const res = await fetch(FIREBASE_DB_URL, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: payload
+          body: JSON.stringify(config)
         });
         if (!res.ok) {
-          showToast('บันทึกลง Firebase ไม่สำเร็จ (กรุณาเช็ก Rules ใน Firebase)', 'warn');
+          showToast('บันทึกลง Firebase ไม่สำเร็จ (เช็กสิทธิ์ Rules)', 'warn');
           return false;
         }
-        lastServerJson = payload;
         return true;
       } catch (err) {
         showToast('เชื่อมต่อ Firebase ไม่ได้ บันทึกลงเครื่องไว้ชั่วคราว', 'warn');
@@ -746,16 +742,6 @@
       }
     }
 
-    function showToast(msg, type = 'info') {
-      const box = document.getElementById('toast-box');
-      const icon = document.getElementById('toast-icon');
-      const text = document.getElementById('toast-message');
-      icon.textContent = type === 'warn' ? '⚠️' : '✅';
-      text.textContent = msg;
-      box.classList.remove('hidden');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => box.classList.add('hidden'), 3200);
-    }
 
     function clampTickerSpeed(val) {
       const num = parseInt(val, 10);
@@ -934,7 +920,7 @@
           Isha: '19:17'
         };
         document.getElementById('sunrise-time').textContent = getAdjustedTime('Sunrise');
-        document.getElementById('hijri-date').textContent = 'رجب ١٤٤٨ هـ';
+        document.getElementById('hijri-date').textContent = 'รجب ١٤٤٨ هـ';
         document.getElementById('hijri-date-th').textContent = 'โหมดออฟไลน์ (เวลาประมาณการ)';
         showToast('เชื่อมต่อ API ไม่ได้ ใช้เวลาสำรองชั่วคราว', 'warn');
         renderPrayerCards();
@@ -1177,7 +1163,6 @@
         if (e.key === 'Enter') verifyPin();
       });
 
-      // Sound Toggle & Test
       document.getElementById('btn-toggle-sound').addEventListener('click', () => {
         soundEnabled = !soundEnabled;
         document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
@@ -1192,11 +1177,10 @@
         }
       });
 
-      document.getElementById('btn-test-sound').addEventListener('click', () => {
-        soundEnabled = true;
-        document.getElementById('sound-icon').textContent = '🔊';
-        document.getElementById('sound-label').textContent = 'เปิดเสียง';
-        triggerAdhanAlert('ทดสอบระบบเสียง', true);
+      // ซ่อน/แสดงปุ่มลอยเสียงร่วมกับ HUD
+      document.getElementById('btn-toggle-hud').addEventListener('click', () => {
+        const soundBtn = document.getElementById('btn-toggle-sound');
+        if (soundBtn) soundBtn.classList.toggle('hidden', !hudVisible);
       });
 
       document.getElementById('btn-fullscreen').addEventListener('click', async () => {
@@ -1214,14 +1198,12 @@
       document.getElementById('btn-toggle-hud').addEventListener('click', () => {
         hudVisible = !hudVisible;
         const fsBtn = document.getElementById('btn-fullscreen');
-        const soundBtn = document.getElementById('btn-toggle-sound');
         const icon = document.getElementById('hud-icon');
 
         if (isAdmin) {
           openBtn.classList.toggle('hidden', !hudVisible);
           openBtn.classList.toggle('flex', hudVisible);
         }
-        soundBtn.classList.toggle('hidden', !hudVisible);
         fsBtn.classList.toggle('hidden', !hudVisible);
         icon.textContent = hudVisible ? '👁️' : '⚙️';
       });
@@ -1374,18 +1356,18 @@
 
         config.donationNote = document.getElementById('cfg-donation-note').value.trim();
         config.bankName = document.getElementById('cfg-bank-name').value.trim();
-        config.accountName = document.getElementById('cfg-account-name').value.trim();
+        config.accountName = config.accountName;
         config.accountNumber = document.getElementById('cfg-account-number').value.trim();
         config.qrUrl = document.getElementById('cfg-qr-url').value.trim();
         config.ticker = document.getElementById('cfg-ticker').value.trim() || DEFAULT_CONFIG.ticker;
         config.tickerSpeed = clampTickerSpeed(document.getElementById('cfg-ticker-speed').value);
 
-        const savedFirebase = await saveConfig();
+        const savedServer = await saveConfig();
         slideIndex = 0;
         applyStaticConfigToUI();
         fetchPrayerTimes();
         closeSettings();
-        showToast(savedFirebase ? 'บันทึกการตั้งค่าขึ้น Firebase เรียบร้อย' : 'บันทึกการตั้งค่าลงเครื่องเรียบร้อย');
+        showToast(savedServer ? 'บันทึกการตั้งค่าลงเซิร์ฟเวอร์เรียบร้อย' : 'บันทึกการตั้งค่าลงเครื่องเรียบร้อย');
       });
     }
 
@@ -1397,8 +1379,8 @@
       fetchPrayerTimes();
       updateClocksAndCountdown();
       setInterval(updateClocksAndCountdown, 1000);
-      setInterval(loadServerConfig, 60 * 1000); // ซิงค์ค่าตั้งค่าใหม่จาก Firebase ทุก 1 นาที
       setInterval(fetchPrayerTimes, 6 * 60 * 60 * 1000);
+      setInterval(loadServerConfig, 60 * 1000);      
     });
   </script>
 </body>
