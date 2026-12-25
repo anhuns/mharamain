@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jadwal Solat M.Haramain (16:9 TV & Mobile Display)</title>
+  <title>Jadwal Solat M.Haramain (16:9 TV &amp; Mobile Display)</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -26,7 +26,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Zain:wght@700&family=JetBrains+Mono:wght@500;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <style>
-    /* Custom animations and TV-specific polish */
     @keyframes tickerScroll {
       0% { transform: translateX(100%); }
       100% { transform: translateX(-100%); }
@@ -47,7 +46,6 @@
     .active-prayer-glow {
       animation: pulseGlow 2.6s ease-in-out infinite;
     }
-    /* Subtle scrollbar for settings modal */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
     ::-webkit-scrollbar-thumb { background: rgba(51, 65, 85, 0.9); border-radius: 9999px; }
@@ -56,7 +54,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full overflow-x-hidden select-none flex flex-col items-center justify-start lg:justify-center p-2 lg:p-3">
 
-  <!-- Toast / Status Banner (replaces alert()) -->
+  <!-- Toast / Status Banner -->
   <div id="toast-box" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-2xl border border-emerald-400/50 bg-slate-900/95 px-4 py-3 text-sm text-emerald-200 shadow-2xl backdrop-blur-md transition-all">
     <div class="flex items-center gap-2.5">
       <span id="toast-icon" class="text-base">ℹ️</span>
@@ -64,12 +62,16 @@
     </div>
   </div>
 
-  <!-- Main 16:9 Landscape TV Container -->
+  <!-- Main 16:9 Landscape TV / Responsive Mobile Container -->
   <main id="tv-frame" class="relative w-full max-w-[1600px] lg:aspect-video lg:max-h-[calc(100vh-1rem)] h-auto bg-slate-900 rounded-2xl lg:rounded-3xl border border-slate-800 shadow-[0_25px_90px_rgba(0,0,0,0.75)] overflow-y-auto lg:overflow-hidden flex flex-col">
 
-    <!-- Floating Quick Controls (Top-left subtle hover bar) -->
+    <!-- Floating Quick Controls -->
     <div id="floating-controls" class="absolute top-3 left-3 z-30 flex items-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity">
-      <button id="btn-open-settings" type="button" class="flex items-center gap-1.5 rounded-xl bg-slate-950/80 hover:bg-emerald-600 text-slate-100 border border-slate-700/80 hover:border-emerald-400 px-3 py-1.5 text-xs font-medium backdrop-blur-md transition cursor-pointer shadow-lg" title="ตั้งค่าหน้าจอ">
+      <button id="btn-toggle-sound" type="button" class="flex items-center gap-1 rounded-xl bg-slate-950/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80 px-2.5 py-1.5 text-xs font-medium backdrop-blur-md transition cursor-pointer shadow-lg" title="เปิด/ปิดเสียงเตือนอาซาน">
+        <span id="sound-icon">🔇</span>
+        <span class="hidden sm:inline" id="sound-label">ปิดเสียง</span>
+      </button>
+      <button id="btn-open-settings" type="button" class="hidden items-center gap-1.5 rounded-xl bg-slate-950/80 hover:bg-emerald-600 text-slate-100 border border-slate-700/80 hover:border-emerald-400 px-3 py-1.5 text-xs font-medium backdrop-blur-md transition cursor-pointer shadow-lg" title="ตั้งค่าหน้าจอ">
         <span>⚙️</span>
         <span>ตั้งค่า</span>
       </button>
@@ -82,13 +84,13 @@
       </button>
     </div>
 
-    <!-- Demo Time Indicator Badge (shown only when simulated time is active) -->
+    <!-- Demo Time Indicator Badge -->
     <div id="demo-badge" class="hidden absolute top-3 left-44 z-30 items-center gap-2 rounded-full bg-amber-500/90 text-slate-950 px-3 py-1 text-xs font-bold shadow-lg">
       <span>🧪 โหมดจำลองเวลา</span>
       <button id="btn-reset-demo" type="button" class="underline hover:text-black cursor-pointer">กลับเวลาจริง</button>
     </div>
 
-    <!-- TOP SECTION: 12-Col Grid (Left: Poster + Donation QR, Right: Mosque Header, Clock, Countdown, Jumuah) -->
+    <!-- TOP SECTION -->
     <section class="lg:flex-1 lg:min-h-0 grid grid-cols-12 gap-3 lg:gap-4 p-3 lg:p-4 pb-2">
 
       <!-- LEFT COLUMN (7 cols): Poster Slideshow + Donation/Account Banner -->
@@ -96,10 +98,7 @@
 
         <!-- Poster / Slide Area -->
         <div class="relative aspect-video lg:aspect-auto lg:flex-1 lg:min-h-0 rounded-2xl overflow-hidden border border-emerald-500/25 bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 shadow-inner group">
-          <!-- Slide Image -->
           <img id="poster-img" src="" alt="โปสเตอร์ประชาสัมพันธ์มัสยิด" class="w-full h-full object-cover transition-opacity duration-500" />
-
-          <!-- Subtle Gradient Overlay for Slide Controls -->
           <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-slate-950/20"></div>
 
           <!-- Slide Dots & Prev/Next -->
@@ -140,7 +139,7 @@
         </div>
       </div>
 
-      <!-- RIGHT COLUMN (5 cols): Mosque Identity, Dates, Analog+Digital Clock, Countdown, Jumuah -->
+      <!-- RIGHT COLUMN (5 cols): Mosque Identity, Dates, Clock, Countdown, Jumuah -->
       <div class="col-span-12 lg:col-span-5 flex flex-col justify-between gap-2.5 min-h-0 rounded-2xl border border-slate-700/80 bg-gradient-to-b from-slate-900/95 via-slate-900 to-emerald-950/40 p-3.5 lg:p-4 shadow-xl">
 
         <!-- Mosque Header + Sunrise -->
@@ -167,7 +166,6 @@
 
         <!-- Dates + Analog SVG Clock + Digital Clock -->
         <div class="flex flex-col gap-2.5">
-          <!-- Prominent Current Time Card (Analog + Large Digital Clock) -->
           <div class="rounded-2xl bg-gradient-to-r from-slate-950/90 via-emerald-950/50 to-slate-950/90 border border-emerald-400/50 px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-[0_0_28px_rgba(16,185,129,0.18)]">
             <svg id="analog-clock" viewBox="0 0 100 100" class="w-16 h-16 lg:w-20 lg:h-20 shrink-0 drop-shadow-md">
               <circle cx="50" cy="50" r="46" fill="#0f172a" stroke="#10b981" stroke-width="3" />
@@ -240,11 +238,24 @@
       </div>
       <div class="flex-1 overflow-hidden relative">
         <div id="ticker-text" class="animate-ticker text-xs lg:text-sm text-emerald-100 font-medium">
-          ท่านนบี ﷺ ได้อธิบายความสำคัญของหัวใจไว้อย่างชัดเจนในหะดีษที่ว่า “แท้จริงในร่างกายมีชิ้นเนื้อก้อนหนึ่ง หากมันดี ร่างกายทั้งหมดก็จะดีตามไปด้วย” • ขออัลลอฮ์ทรงตอบรับการละหมาดและคุณงามความดีของทุกท่าน
+          ท่านนบี ﷺ ได้อธิบายความสำคัญของหัวใจไว้อย่างชัดเจนในหะดีษที่ว่า “แท้จริงในร่างกายมีชิ้นเนื้อก้อนหนึ่ง หากมันดี ร่างกายทั้งหมดก็จะดีตามไปด้วย” • ขออัลลอฮ์ทรงตอบรับการละหมาดและคุณงามความดี of ทุกท่าน
         </div>
       </div>
     </footer>
   </main>
+
+  <!-- PIN MODAL -->
+  <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="w-full max-w-xs rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl space-y-4">
+      <h3 class="text-base font-bold text-white text-center">🔒 กรุณาใส่รหัส PIN</h3>
+      <input id="pin-input" type="password" inputmode="numeric" placeholder="รหัส 4 หลัก"
+        class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-center font-mono text-lg tracking-widest text-white outline-none focus:border-emerald-500" />
+      <div class="flex gap-2">
+        <button id="btn-pin-cancel" type="button" class="flex-1 rounded-xl bg-slate-800 hover:bg-slate-700 py-2 text-sm text-slate-200 cursor-pointer">ยกเลิก</button>
+        <button id="btn-pin-submit" type="button" class="flex-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 py-2 text-sm font-bold text-slate-950 cursor-pointer">ตกลง</button>
+      </div>
+    </div>
+  </div>
 
   <!-- SETTINGS MODAL -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
@@ -307,7 +318,7 @@
 
         <!-- 2. Iqamah Offsets & Jumuah -->
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-3">
-          <h3 class="font-semibold text-emerald-300">⏱️ นาทีอิกอมะฮ์ (บวกเพิ่มจากเวลาเข้าเวลา) & วันศุกร์</h3>
+          <h3 class="font-semibold text-emerald-300">⏱️ นาทีอิกอมะฮ์ (บวกเพิ่มจากเวลาเข้าเวลา) &amp; วันศุกร์</h3>
           <div class="grid grid-cols-5 gap-2 text-center">
             <div>
               <label class="block text-[11px] text-slate-400 mb-1">ซุบฮิ</label>
@@ -409,7 +420,7 @@
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-semibold text-emerald-300">🖼️ โปสเตอร์ประชาสัมพันธ์ / สไลด์</h3>
-            <label class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold px-3 py-1.5 text-xs cursor-pointer">
+            <label class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-955 font-semibold px-3 py-1.5 text-xs cursor-pointer">
               + อัปโหลดรูปจากเครื่อง
               <input id="cfg-poster-upload" type="file" accept="image/*" multiple class="hidden" />
             </label>
@@ -422,7 +433,7 @@
 
         <!-- 4. Donation / QR -->
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-3">
-          <h3 class="font-semibold text-emerald-300">💳 ข้อมูลบัญชีมัสยิด & QR บริจาค</h3>
+          <h3 class="font-semibold text-emerald-300">💳 ข้อมูลบัญชีมัสยิด &amp; QR บริจาค</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs text-slate-400 mb-1">ข้อความเชิญชวน</label>
@@ -452,7 +463,7 @@
 
         <!-- 5. Ticker & Preview/Demo Time -->
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-3">
-          <h3 class="font-semibold text-emerald-300">📢 แถบข้อความวิ่ง & ทดสอบจำลองเวลา (Preview/Demo)</h3>
+          <h3 class="font-semibold text-emerald-300">📢 แถบข้อความวิ่ง &amp; ทดสอบจำลองเวลา (Preview/Demo)</h3>
           <div>
             <label class="block text-xs text-slate-400 mb-1">ข้อความ Ticker ด้านล่าง</label>
             <input id="cfg-ticker" type="text" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2" />
@@ -505,16 +516,17 @@
     </div>
   </div>
 
-  <script>
-    /**
-     * Mosque Prayer Time 16:9 TV Display Application
-     * Self-contained single-file app with Aladhan API integration,
-     * localStorage persistence, slide show, analog+digital clock,
-     * iqamah offsets, demo time preview, and settings modal.
-     */
-    const STORAGE_KEY = 'mosque_tv_config_v1';
+  <!-- Adhan Audio (วางไฟล์ adhan.mp3 ไว้โฟลเดอร์เดียวกับไฟล์นี้ หรือใช้เสียงติ๊งต่องสำรองอัตโนมัติ) -->
+  <audio id="adhan-audio" src="adhan.mp3" preload="auto"></audio>
 
-    // Default SVG placeholder data URI (only for fallback SVG canvas generation if needed)
+  <script>
+    const STORAGE_KEY = 'mosque_tv_config_v1';
+    const ADMIN_PIN = '7426'; // เปลี่ยนรหัส PIN แอดมินได้ที่นี่
+
+    function checkIsAdmin() {
+      return new URLSearchParams(window.location.search).get('admin') === '1';
+    }
+
     const createDefaultPosterSvg = (title, subtitle, accent) => {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
         <defs>
@@ -538,7 +550,6 @@
     };
 
     const createQrSvg = (text) => {
-      // Clean minimalist QR-like visual badge SVG for offline reliability
       const safe = String(text || 'MOSQUE').slice(0, 24);
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
         <rect width="160" height="160" fill="#ffffff"/>
@@ -574,17 +585,17 @@
       jumuahKhutbah: '12:30',
       jumuahIqamah: '12:50',
       posters: [
-        createDefaultPosterSvg('คุตบะฮ์วันศุกร์ • 12:30 น.', 'ร่วมฟังบรรยายธรรมและละหมาดญุมุอะฮ์ ณ มัสยิดอัลฮารอมัยน์', '#34d399'),
-        createDefaultPosterSvg('โครงการบำรุงและขยายอาคาร', 'ร่วมสมทบทุนซอดาเกาะห์ญารียะฮ์ผ่านบัญชีมัสยิด', '#fbbf24')
+        createDefaultPosterSvg('คุตบะฮ์วันศุกร์ • 12:30 น.', 'ร่วมฟังคุตบะห์และละหมาดญุมุอะฮ์ ณ มัสยิดอัลฮารอมัยน์', '#34d399'),
+        createDefaultPosterSvg('สมทบทุนมัสยิดอัลฮารอมัยน์', 'ร่วมสมทบทุนซอดาเกาะห์ญารียะฮ์ผ่านบัญชีมัสยิด', '#fbbf24')
       ],
       donationNote: 'เชิญร่วมสมทบทุนกิจการมัสยิดอัลฮารอมัยน์',
       bankName: 'บัญชีสหกรณ์อิสลามอิบนูเอาฟ จำกัด',
       accountName: 'มะอาดนัน สายอตูลง เพื่อ มัสยิดอัลฮารอมัยน์',
       accountNumber: '003-02-022540',
       qrUrl: '',
-      ticker: 'ท่านนบี ﷺ ได้อธิบายความสำคัญของหัวใจไว้อย่างชัดเจนในหะดีษที่ว่า “แท้จริงในร่างกายมีชิ้นเนื้อก้อนหนึ่ง หากมันดี ร่างกายทั้งหมดก็จะดีตามไปด้วย” • ขออัลลอฮ์ทรงตอบรับการละหมาดของทุกท่าน',
+      ticker: 'ท่านนบี ﷺ ได้อธิบายความสำคัญของหัวใจไว้อย่างชัดเจนในหะดีษที่ว่า “แท้จริงในร่างกายมีชิ้นเนื้อก้อนหนึ่ง หากมันดี ร่างกายทั้งหมดก็จะดีตามไปด้วย” • ขออัลลอฮ์ทรงตอบรับการละหมาดและคุณงามความดีของทุกท่าน',
       tickerSpeed: 35,
-      demoTime: '' // e.g., "15:45" for previewing Asr highlight
+      demoTime: ''
     };
 
     const PRAYER_DEFS = [
@@ -600,6 +611,63 @@
     let slideIndex = 0;
     let slideTimer = null;
     let hudVisible = true;
+    let soundEnabled = false;
+    let audioCtx = null;
+    let lastAlertedSlot = '';
+
+    function playChimeSound() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.25, audioCtx.currentTime + i * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.22 + 0.6);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + i * 0.22);
+          osc.stop(audioCtx.currentTime + i * 0.22 + 0.6);
+        });
+      } catch (err) {
+        console.warn('AudioContext error:', err);
+      }
+    }
+
+    function triggerAdhanAlert(prayerLabel, forcePlay = false) {
+      showToast("🕌 เข้าเวลาละหมาด " + prayerLabel + " แล้ว");
+      if (!soundEnabled && !forcePlay) return;
+      const audioEl = document.getElementById('adhan-audio');
+      if (audioEl && audioEl.getAttribute('src')) {
+        audioEl.currentTime = 0;
+        audioEl.play().catch(() => playChimeSound());
+      } else {
+        playChimeSound();
+      }
+    }
+
+    function checkAdhanAlert(now) {
+      if (!timings) return;
+      const pad = n => String(n).padStart(2, '0');
+      const currentHHMM = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const todayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+      const alertKeys = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+      for (const key of alertKeys) {
+        const adhanTime = getAdjustedTime(key);
+        const slotId = `${todayKey}-${key}`;
+        if (currentHHMM === adhanTime && now.getSeconds() === 0 && lastAlertedSlot !== slotId) {
+          lastAlertedSlot = slotId;
+          const def = PRAYER_DEFS.find(p => p.key === key);
+          triggerAdhanAlert(def ? def.th : key);
+          break;
+        }
+      }
+    }
 
     function mergeConfig(parsed) {
       return {
@@ -665,17 +733,6 @@
         showToast('บันทึกลงเครื่องแล้ว (ไม่พบ save.php บนเซิร์ฟเวอร์)', 'warn');
         return false;
       }
-    }
-
-    function showToast(msg, type = 'info') {
-      const box = document.getElementById('toast-box');
-      const icon = document.getElementById('toast-icon');
-      const text = document.getElementById('toast-message');
-      icon.textContent = type === 'warn' ? '⚠️' : '✅';
-      text.textContent = msg;
-      box.classList.remove('hidden');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => box.classList.add('hidden'), 3200);
     }
 
     function clampTickerSpeed(val) {
@@ -755,7 +812,6 @@
       tickerEl.textContent = config.ticker;
       tickerEl.style.animationDuration = `${clampTickerSpeed(config.tickerSpeed)}s`;
 
-      // Logo
       const logoImg = document.getElementById('mosque-logo');
       const logoFallback = document.getElementById('mosque-logo-fallback');
       if (config.logoUrl) {
@@ -771,12 +827,10 @@
         logoFallback.classList.remove('hidden');
       }
 
-      // QR
       const qrImg = document.getElementById('qr-img');
       qrImg.src = config.qrUrl || createQrSvg(config.accountNumber);
       qrImg.onerror = () => { qrImg.src = createQrSvg(config.accountNumber); };
 
-      // Demo badge
       const demoBadge = document.getElementById('demo-badge');
       if (config.demoTime) {
         demoBadge.classList.remove('hidden');
@@ -849,7 +903,6 @@
         renderPrayerCards();
       } catch (err) {
         console.error('Aladhan API error:', err);
-        // Fallback timings for immediate display if offline
         timings = {
           Fajr: '05:08',
           Sunrise: '06:25',
@@ -859,7 +912,7 @@
           Isha: '19:17'
         };
         document.getElementById('sunrise-time').textContent = getAdjustedTime('Sunrise');
-        document.getElementById('hijri-date').textContent = 'رجب ١٤٤٨ هـ';
+        document.getElementById('hijri-date').textContent = 'รجب ١٤٤٨ هـ';
         document.getElementById('hijri-date-th').textContent = 'โหมดออฟไลน์ (เวลาประมาณการ)';
         showToast('เชื่อมต่อ API ไม่ได้ ใช้เวลาสำรองชั่วคราว', 'warn');
         renderPrayerCards();
@@ -882,7 +935,6 @@
       let activeKey = null;
 
       if (!nextEntry) {
-        // After Isha -> next is tomorrow Fajr
         const fajrTomorrow = new Date(entries[0].date);
         fajrTomorrow.setDate(fajrTomorrow.getDate() + 1);
         nextEntry = { key: 'Fajr', date: fajrTomorrow, adhan: entries[0].adhan };
@@ -954,12 +1006,10 @@
       const m = now.getMinutes();
       const s = now.getSeconds();
 
-      // Digital clock (prominent HH:MM with legible glowing seconds)
       const pad = n => String(n).padStart(2, '0');
       document.getElementById('digital-clock').innerHTML =
         `${pad(h)}:${pad(m)}<span class="text-2xl sm:text-3xl xl:text-4xl text-emerald-300 font-bold ml-1">:${pad(s)}</span>`;
 
-      // Analog SVG hands
       const secDeg = s * 6;
       const minDeg = m * 6 + s * 0.1;
       const hrDeg = ((h % 12) + m / 60) * 30;
@@ -990,6 +1040,7 @@
       if (s === 0) {
         renderPrayerCards();
       }
+      checkAdhanAlert(now);
     }
 
     function initClockTicks() {
@@ -1008,49 +1059,53 @@
       group.innerHTML = lines;
     }
 
-    // กำหนดรหัส PIN ที่ต้องการ (เปลี่ยนตัวเลขได้ตามต้องการ)
-    const ADMIN_PIN = '7426';
-
+    // Settings Modal Handlers
     function openSettings() {
-      const inputPin = prompt('🔒 กรุณาใส่รหัส PIN:');
-      if (inputPin !== ADMIN_PIN) {
-        if (inputPin !== null) {
-          showToast('รหัส PIN ไม่ถูกต้อง', 'warn');
-        }
-        return; // หยุดการทำงาน ไม่เปิดหน้าต่างตั้งค่า
+      if (!checkIsAdmin()) return;
+      const pinModal = document.getElementById('pin-modal');
+      const pinInput = document.getElementById('pin-input');
+      pinInput.value = '';
+      pinModal.classList.remove('hidden');
+      pinModal.classList.add('flex');
+      setTimeout(() => pinInput.focus(), 100);
+    }
+
+    function showSettingsModal() {
+      try {
+        document.getElementById('cfg-mosque-th').value = config.mosqueTh || '';
+        document.getElementById('cfg-mosque-ar').value = config.mosqueAr || '';
+        document.getElementById('cfg-method').value = String(config.method || 11);
+        document.getElementById('cfg-logo-url').value = config.logoUrl || '';
+        document.getElementById('cfg-iq-fajr').value = config.iqamah?.Fajr ?? 17;
+        document.getElementById('cfg-iq-dhuhr').value = config.iqamah?.Dhuhr ?? 15;
+        document.getElementById('cfg-iq-asr').value = config.iqamah?.Asr ?? 19;
+        document.getElementById('cfg-iq-maghrib').value = config.iqamah?.Maghrib ?? 13;
+        document.getElementById('cfg-iq-isha').value = config.iqamah?.Isha ?? 18;
+        document.getElementById('cfg-adj-fajr').value = config.adhanOffset?.Fajr || 0;
+        document.getElementById('cfg-adj-sunrise').value = config.adhanOffset?.Sunrise || 0;
+        document.getElementById('cfg-adj-dhuhr').value = config.adhanOffset?.Dhuhr || 0;
+        document.getElementById('cfg-adj-asr').value = config.adhanOffset?.Asr || 0;
+        document.getElementById('cfg-adj-maghrib').value = config.adhanOffset?.Maghrib || 0;
+        document.getElementById('cfg-adj-isha').value = config.adhanOffset?.Isha || 0;
+        document.getElementById('cfg-jumuah-khutbah').value = config.jumuahKhutbah || '12:30';
+        document.getElementById('cfg-jumuah-iqamah').value = config.jumuahIqamah || '12:50';
+        document.getElementById('cfg-poster-urls').value = (config.posters || []).join('\n');
+        document.getElementById('cfg-donation-note').value = config.donationNote || '';
+        document.getElementById('cfg-bank-name').value = config.bankName || '';
+        document.getElementById('cfg-account-name').value = config.accountName || '';
+        document.getElementById('cfg-account-number').value = config.accountNumber || '';
+        document.getElementById('cfg-qr-url').value = config.qrUrl || '';
+        document.getElementById('cfg-ticker').value = config.ticker || '';
+        const speedVal = clampTickerSpeed(config.tickerSpeed);
+        document.getElementById('cfg-ticker-speed').value = speedVal;
+        updateTickerSpeedPreview(speedVal);
+
+        const citySelect = document.getElementById('cfg-city');
+        const matched = Array.from(citySelect.options).find(opt => opt.value.endsWith(config.cityLabel));
+        if (matched) citySelect.value = matched.value;
+      } catch (err) {
+        console.error('Load settings error:', err);
       }
-
-      document.getElementById('cfg-mosque-th').value = config.mosqueTh;
-      document.getElementById('cfg-mosque-ar').value = config.mosqueAr;
-      document.getElementById('cfg-method').value = String(config.method);
-      document.getElementById('cfg-logo-url').value = config.logoUrl || '';
-      document.getElementById('cfg-iq-fajr').value = config.iqamah.Fajr;
-      document.getElementById('cfg-iq-dhuhr').value = config.iqamah.Dhuhr;
-      document.getElementById('cfg-iq-asr').value = config.iqamah.Asr;
-      document.getElementById('cfg-iq-maghrib').value = config.iqamah.Maghrib;
-      document.getElementById('cfg-iq-isha').value = config.iqamah.Isha;
-      document.getElementById('cfg-adj-fajr').value = config.adhanOffset.Fajr || 0;
-      document.getElementById('cfg-adj-sunrise').value = config.adhanOffset.Sunrise || 0;
-      document.getElementById('cfg-adj-dhuhr').value = config.adhanOffset.Dhuhr || 0;
-      document.getElementById('cfg-adj-asr').value = config.adhanOffset.Asr || 0;
-      document.getElementById('cfg-adj-maghrib').value = config.adhanOffset.Maghrib || 0;
-      document.getElementById('cfg-adj-isha').value = config.adhanOffset.Isha || 0;
-      document.getElementById('cfg-jumuah-khutbah').value = config.jumuahKhutbah;
-      document.getElementById('cfg-jumuah-iqamah').value = config.jumuahIqamah;
-      document.getElementById('cfg-poster-urls').value = config.posters.join('\n');
-      document.getElementById('cfg-donation-note').value = config.donationNote;
-      document.getElementById('cfg-bank-name').value = config.bankName;
-      document.getElementById('cfg-account-name').value = config.accountName;
-      document.getElementById('cfg-account-number').value = config.accountNumber;
-      document.getElementById('cfg-qr-url').value = config.qrUrl || '';
-      document.getElementById('cfg-ticker').value = config.ticker;
-      const speedVal = clampTickerSpeed(config.tickerSpeed);
-      document.getElementById('cfg-ticker-speed').value = speedVal;
-      updateTickerSpeedPreview(speedVal);
-
-      const citySelect = document.getElementById('cfg-city');
-      const matched = Array.from(citySelect.options).find(opt => opt.value.endsWith(config.cityLabel));
-      if (matched) citySelect.value = matched.value;
 
       const modal = document.getElementById('settings-modal');
       modal.classList.remove('hidden');
@@ -1064,17 +1119,61 @@
     }
 
     function bindEvents() {
-      // 1. ตรวจสอบสิทธิ์แอดมินจาก URL (?admin=1)
-      const isAdmin = new URLSearchParams(window.location.search).get('admin') === '1';
-      if (!isAdmin) {
-        document.getElementById('btn-open-settings').classList.add('hidden');
+      const isAdmin = checkIsAdmin();
+      const openBtn = document.getElementById('btn-open-settings');
+      if (isAdmin) {
+        openBtn.classList.remove('hidden');
+        openBtn.classList.add('flex');
       }
 
-      document.getElementById('btn-open-settings').addEventListener('click', openSettings);
-      // ... (โค้ดส่วนอื่นคงเดิม) ...
-      document.getElementById('btn-open-settings').addEventListener('click', openSettings);
+      openBtn.addEventListener('click', openSettings);
       document.getElementById('btn-close-settings').addEventListener('click', closeSettings);
       document.getElementById('btn-cancel-settings').addEventListener('click', closeSettings);
+
+      // PIN Modal Events
+      const pinModal = document.getElementById('pin-modal');
+      const pinInput = document.getElementById('pin-input');
+
+      const verifyPin = () => {
+        if (pinInput.value.trim() === ADMIN_PIN) {
+          pinModal.classList.add('hidden');
+          pinModal.classList.remove('flex');
+          showSettingsModal();
+        } else {
+          showToast('รหัส PIN ไม่ถูกต้อง', 'warn');
+          pinInput.value = '';
+          pinInput.focus();
+        }
+      };
+
+      document.getElementById('btn-pin-submit').addEventListener('click', verifyPin);
+      document.getElementById('btn-pin-cancel').addEventListener('click', () => {
+        pinModal.classList.add('hidden');
+        pinModal.classList.remove('flex');
+      });
+      pinInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') verifyPin();
+      });
+
+      document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        document.getElementById('sound-label').textContent = soundEnabled ? 'เปิดเสียง' : 'ปิดเสียง';
+        if (soundEnabled) {
+          playChimeSound();
+          showToast('เปิดเสียงเตือนเข้าเวลาอาซานแล้ว');
+        } else {
+          const audioEl = document.getElementById('adhan-audio');
+          if (audioEl) audioEl.pause();
+          showToast('ปิดเสียงเตือนแล้ว', 'warn');
+        }
+      });
+
+      // ซ่อน/แสดงปุ่มลอยเสียงร่วมกับ HUD
+      document.getElementById('btn-toggle-hud').addEventListener('click', () => {
+        const soundBtn = document.getElementById('btn-toggle-sound');
+        if (soundBtn) soundBtn.classList.toggle('hidden', !hudVisible);
+      });
 
       document.getElementById('btn-fullscreen').addEventListener('click', async () => {
         try {
@@ -1090,12 +1189,12 @@
 
       document.getElementById('btn-toggle-hud').addEventListener('click', () => {
         hudVisible = !hudVisible;
-        const openBtn = document.getElementById('btn-open-settings');
         const fsBtn = document.getElementById('btn-fullscreen');
         const icon = document.getElementById('hud-icon');
 
         if (isAdmin) {
           openBtn.classList.toggle('hidden', !hudVisible);
+          openBtn.classList.toggle('flex', hudVisible);
         }
         fsBtn.classList.toggle('hidden', !hudVisible);
         icon.textContent = hudVisible ? '👁️' : '⚙️';
@@ -1127,7 +1226,6 @@
         );
       });
 
-      // Upload posters as Data URLs
       document.getElementById('cfg-poster-upload').addEventListener('change', async (e) => {
         const files = Array.from(e.target.files || []);
         if (!files.length) return;
@@ -1143,7 +1241,6 @@
         showToast(`เพิ่มรูปโปสเตอร์ ${files.length} ไฟล์แล้ว`);
       });
 
-      // Upload QR as Data URL
       document.getElementById('cfg-qr-upload').addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -1155,7 +1252,6 @@
         r.readAsDataURL(file);
       });
 
-      // Demo buttons
       document.querySelectorAll('.demo-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           config.demoTime = btn.dataset.demo || '';
@@ -1167,7 +1263,6 @@
         });
       });
 
-      // Ticker speed slider live readout & preset buttons
       document.getElementById('cfg-ticker-speed').addEventListener('input', (e) => {
         updateTickerSpeedPreview(e.target.value);
       });
@@ -1179,7 +1274,6 @@
         });
       });
 
-      // Adhan offset stepper buttons (- / +)
       document.querySelectorAll('.offset-step-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const input = document.getElementById(btn.dataset.offsetTarget);
@@ -1189,7 +1283,6 @@
         });
       });
 
-      // Reset all Adhan offsets to 0
       document.getElementById('btn-reset-adhan-offsets').addEventListener('click', () => {
         ['cfg-adj-fajr', 'cfg-adj-sunrise', 'cfg-adj-dhuhr', 'cfg-adj-asr', 'cfg-adj-maghrib', 'cfg-adj-isha'].forEach(id => {
           const el = document.getElementById(id);
@@ -1204,6 +1297,16 @@
         applyStaticConfigToUI();
         renderPrayerCards();
         updateClocksAndCountdown();
+      });
+
+      document.getElementById('btn-reset-defaults').addEventListener('click', async () => {
+        config = structuredClone(DEFAULT_CONFIG);
+        await saveConfig();
+        slideIndex = 0;
+        applyStaticConfigToUI();
+        fetchPrayerTimes();
+        closeSettings();
+        showToast('คืนค่าเริ่มต้นเรียบร้อยแล้ว');
       });
 
       document.getElementById('btn-save-settings').addEventListener('click', async () => {
@@ -1245,7 +1348,7 @@
 
         config.donationNote = document.getElementById('cfg-donation-note').value.trim();
         config.bankName = document.getElementById('cfg-bank-name').value.trim();
-        config.accountName = document.getElementById('cfg-account-name').value.trim();
+        config.accountName = config.accountName;
         config.accountNumber = document.getElementById('cfg-account-number').value.trim();
         config.qrUrl = document.getElementById('cfg-qr-url').value.trim();
         config.ticker = document.getElementById('cfg-ticker').value.trim() || DEFAULT_CONFIG.ticker;
@@ -1260,7 +1363,6 @@
       });
     }
 
-    // Boot
     window.addEventListener('DOMContentLoaded', async () => {
       initClockTicks();
       bindEvents();
@@ -1269,7 +1371,6 @@
       fetchPrayerTimes();
       updateClocksAndCountdown();
       setInterval(updateClocksAndCountdown, 1000);
-      // Refresh prayer times every 6 hours
       setInterval(fetchPrayerTimes, 6 * 60 * 60 * 1000);
     });
   </script>
