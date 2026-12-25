@@ -61,6 +61,21 @@
       <span id="toast-message">พร้อมใช้งาน</span>
     </div>
   </div>
+  <!-- Adhan Alert Fullscreen Overlay -->
+  <div id="adhan-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
+    <div class="w-full max-w-lg rounded-3xl border-2 border-emerald-400 bg-gradient-to-b from-emerald-950 via-slate-900 to-slate-950 p-8 text-center shadow-[0_0_60px_rgba(16,185,129,0.45)] space-y-4">
+      <div class="text-5xl animate-bounce">🕌</div>
+      <div class="text-sm uppercase tracking-widest text-emerald-300 font-semibold">เข้าเวลาละหมาดแล้ว</div>
+      <h2 id="adhan-overlay-title" class="text-4xl sm:text-5xl font-extrabold text-white">--</h2>
+      <p id="adhan-overlay-ar" class="font-arabic text-3xl text-emerald-300">--</p>
+      <p id="adhan-overlay-time" class="font-mono text-2xl font-bold text-amber-300">--:--</p>
+      <div class="pt-3 flex items-center justify-center gap-3">
+        <button id="btn-close-adhan-overlay" type="button" class="rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-2.5 text-sm cursor-pointer shadow-lg">
+          รับทราบ / ปิดเสียง
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Main 16:9 Landscape TV / Responsive Mobile Container -->
   <main id="tv-frame" class="relative w-full max-w-[1600px] lg:aspect-video lg:max-h-[calc(100vh-1rem)] h-auto bg-slate-900 rounded-2xl lg:rounded-3xl border border-slate-800 shadow-[0_25px_90px_rgba(0,0,0,0.75)] overflow-y-auto lg:overflow-hidden flex flex-col">
@@ -639,8 +654,23 @@
       }
     }
 
-    function triggerAdhanAlert(prayerLabel, forcePlay = false) {
-      showToast("🕌 เข้าเวลาละหมาด " + prayerLabel + " แล้ว");
+function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay = false) {
+      showToast(`🕌 เข้าเวลาละหมาด ${prayerLabel} แล้ว`);
+
+      const overlay = document.getElementById('adhan-overlay');
+      if (overlay) {
+        document.getElementById('adhan-overlay-title').textContent = `ละหมาด${prayerLabel}`;
+        document.getElementById('adhan-overlay-ar').textContent = prayerAr || '';
+        document.getElementById('adhan-overlay-time').textContent = adhanTime ? `เวลา ${adhanTime} น.` : '';
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+        clearTimeout(triggerAdhanAlert._t);
+        triggerAdhanAlert._t = setTimeout(() => {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+        }, 60000);
+      }
+
       if (!soundEnabled && !forcePlay) return;
       const audioEl = document.getElementById('adhan-audio');
       if (audioEl && audioEl.getAttribute('src')) {
@@ -663,12 +693,27 @@
         if (currentHHMM === adhanTime && now.getSeconds() === 0 && lastAlertedSlot !== slotId) {
           lastAlertedSlot = slotId;
           const def = PRAYER_DEFS.find(p => p.key === key);
-          triggerAdhanAlert(def ? def.th : key);
+          const isFriday = now.getDay() === 5;
+          const labelTh = (key === 'Dhuhr' && isFriday) ? 'ญุมุอะฮ์' : (def ? def.th : key);
+          const labelAr = (key === 'Dhuhr' && isFriday) ? 'الجمعة' : (def ? def.ar : '');
+          triggerAdhanAlert(labelTh, labelAr, adhanTime);
           break;
         }
       }
     }
 
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-message');
+      if (!box || !icon || !text) return;
+      icon.textContent = type === 'warn' ? '⚠️' : '✅';
+      text.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+	
     function mergeConfig(parsed) {
       return {
         ...structuredClone(DEFAULT_CONFIG),
@@ -1178,6 +1223,19 @@
       });
 
       // ซ่อน/แสดงปุ่มลอยเสียงร่วมกับ HUD
+	  const closeOverlayBtn = document.getElementById('btn-close-adhan-overlay');
+      if (closeOverlayBtn) {
+        closeOverlayBtn.addEventListener('click', () => {
+          const overlay = document.getElementById('adhan-overlay');
+          if (overlay) {
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+          }
+          const audioEl = document.getElementById('adhan-audio');
+          if (audioEl) audioEl.pause();
+        });
+      }
+	  
       document.getElementById('btn-toggle-hud').addEventListener('click', () => {
         const soundBtn = document.getElementById('btn-toggle-sound');
         if (soundBtn) soundBtn.classList.toggle('hidden', !hudVisible);
