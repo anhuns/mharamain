@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masjid al-Haramain FTU - Jadwal Solat (Sidebar 6 Slots)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Noto Sans Thai', 'sans-serif'],
+            arabic: ['Zain', 'Noto Naskh Arabic', 'serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Prompt + Zain + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zain:wght@700&family=JetBrains+Mono:wght@500;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    @keyframes tickerScroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .animate-ticker {
+      display: inline-block;
+      white-space: nowrap;
+      padding-left: 100%;
+      animation: tickerScroll 35s linear infinite;
+    }
+    .animate-ticker:hover {
+      animation-play-state: paused;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35), 0 0 24px rgba(16, 185, 129, 0.18); }
+      50% { box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.45), 0 0 34px rgba(16, 185, 129, 0.32); }
+    }
+    .active-prayer-glow {
+      animation: pulseGlow 2.6s ease-in-out infinite;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(51, 65, 85, 0.9); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.7); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen w-full overflow-x-hidden select-none flex flex-col items-center justify-start lg:justify-center p-2 lg:p-3">
+
+  <!-- Toast / Status Banner -->
+  <div id="toast-box" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-2xl border border-emerald-400/50 bg-slate-900/95 px-4 py-3 text-sm text-emerald-200 shadow-2xl backdrop-blur-md transition-all">
+    <div class="flex items-center gap-2.5">
+      <span id="toast-icon" class="text-base">ℹ️</span>
+      <span id="toast-message">พร้อมใช้งาน</span>
+    </div>
+  </div>
+
+  <!-- Main Container (16:9 TV / Vertical Mobile) -->
+  <main id="tv-frame" class="relative w-full max-w-[1600px] lg:aspect-video lg:max-h-[calc(100vh-1rem)] h-auto bg-slate-900 rounded-2xl lg:rounded-3xl border border-slate-800 shadow-[0_25px_90px_rgba(0,0,0,0.75)] overflow-y-auto lg:overflow-hidden flex flex-col">
+
+    <!-- Floating Quick Controls (Top Right) -->
+    <div id="floating-controls" class="absolute top-3 right-3 z-30 flex items-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity">
+      <button id="btn-toggle-sound" type="button" class="flex items-center gap-1 rounded-xl bg-slate-950/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80 px-2.5 py-1.5 text-xs font-medium backdrop-blur-md transition cursor-pointer shadow-lg" title="เปิด/ปิดเสียงเตือนอาซาน">
+        <span id="sound-icon">🔇</span>
+        <span class="hidden sm:inline" id="sound-label">ปิดเสียง</span>
+      </button>
+      <button id="btn-open-settings" type="button" class="hidden items-center gap-1.5 rounded-xl bg-slate-950/80 hover:bg-emerald-600 text-slate-100 border border-slate-700/80 hover:border-emerald-400 px-3 py-1.5 text-xs font-medium backdrop-blur-md transition cursor-pointer shadow-lg" title="ตั้งค่าหน้าจอ">
+        <span>⚙️</span>
+        <span>ตั้งค่า</span>
+      </button>
+      <button id="btn-fullscreen" type="button" class="flex items-center gap-1 rounded-xl bg-slate-950/80 hover:bg-slate-800 text-slate-200 border border-slate-700/80 px-2.5 py-1.5 text-xs font-medium backdrop-blur-md transition cursor-pointer shadow-lg" title="เต็มจอ (Fullscreen)">
+        <span>⛶</span>
+        <span class="hidden sm:inline">เต็มจอ</span>
+      </button>
+      <button id="btn-toggle-hud" type="button" class="flex items-center gap-1 rounded-xl bg-slate-950/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80 px-2.5 py-1.5 text-xs font-medium backdrop-blur-md transition cursor-pointer shadow-lg" title="ซ่อน/แสดงปุ่มลอย">
+        <span id="hud-icon">👁️</span>
+      </button>
+    </div>
+
+    <!-- Demo Time Indicator Badge -->
+    <div id="demo-badge" class="hidden absolute top-3 left-3 z-30 items-center gap-2 rounded-full bg-amber-500/90 text-slate-950 px-3 py-1 text-xs font-bold shadow-lg">
+      <span>🧪 โหมดจำลองเวลา</span>
+      <button id="btn-reset-demo" type="button" class="underline hover:text-black cursor-pointer">กลับเวลาจริง</button>
+    </div>
+
+    <!-- CONTENT ROW: Left Sidebar (6 Slots) + Right Main Display -->
+    <div class="flex-1 min-h-0 flex flex-col lg:flex-row">
+
+      <!-- LEFT SIDEBAR: 6 Prayer Times -->
+      <section id="sidebar-prayer-grid" class="w-full lg:w-[32%] shrink-0 bg-slate-950 border-b lg:border-b-0 lg:border-r border-slate-800/80 flex flex-col justify-between p-3 gap-2">
+        <!-- Populated dynamically by JS -->
+      </section>
+
+      <!-- RIGHT/MAIN AREA -->
+      <section id="main-display-area" class="flex-1 relative flex flex-col justify-between p-4 lg:p-6 bg-cover bg-center min-h-[500px] lg:min-h-0" style="background-image: url('https://images.unsplash.com/photo-1590075865003-e48277faa558?q=80&w=1600&auto=format&fit=crop');">
+        <div class="absolute inset-0 bg-slate-950/45 pointer-events-none"></div>
+
+        <!-- Header Section (Top Right) -->
+        <div class="relative z-10 flex flex-col items-end text-right pt-10 lg:pt-8">
+          <h1 id="mosque-name-en" class="text-3xl lg:text-5xl font-extrabold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] font-sans">
+            Masjid al-Haramain FTU
+          </h1>
+          <p id="mosque-address" class="text-xs lg:text-sm text-slate-200 font-medium drop-shadow-[0_1px_5px_rgba(0,0,0,0.85)] mt-1">
+            135/8 M.3 Khau Tum, Yarang, Pattani 94160
+          </p>
+
+          <!-- Date Strip -->
+          <div class="mt-3 rounded-full bg-slate-950/80 border border-slate-700/60 backdrop-blur-md px-5 py-1.5 flex items-center gap-2 shadow-lg">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="display-date-strip" class="text-sm lg:text-base font-bold text-white">
+              กำลังโหลดวันที่...
+            </span>
+          </div>
+        </div>
+
+        <!-- Center Elements: Big Analog Clock & QR Card -->
+        <div class="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-6 lg:gap-12 my-6 lg:my-auto">
+          <!-- Big Analog Clock -->
+          <div class="relative w-48 h-48 lg:w-72 lg:h-72 shrink-0 rounded-full bg-gradient-to-br from-slate-950 to-slate-900 border-4 border-emerald-500/40 shadow-[0_15px_50px_rgba(0,0,0,0.8)] flex items-center justify-center">
+            <svg id="analog-clock" viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+              <circle cx="50" cy="50" r="46" fill="none" />
+              <g id="clock-ticks" stroke="#94a3b8" stroke-width="1.2"></g>
+              <g fill="#f8fafc" font-size="7" font-family="Prompt, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="middle">
+                <text x="50" y="11">12</text>
+                <text x="70" y="16">1</text>
+                <text x="84" y="30">2</text>
+                <text x="89" y="50">3</text>
+                <text x="84" y="70">4</text>
+                <text x="70" y="84">5</text>
+                <text x="50" y="89">6</text>
+                <text x="30" y="84">7</text>
+                <text x="16" y="70">8</text>
+                <text x="11" y="50">9</text>
+                <text x="16" y="30">10</text>
+                <text x="30" y="16">11</text>
+              </g>
+              <text x="50" y="58" fill="#10b981" font-size="5" font-weight="800" text-anchor="middle">MASAJID</text>
+              <text id="digital-clock-mini" x="50" y="65" fill="#cbd5e1" font-size="5.5" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle">--:--</text>
+              <line id="hour-hand" x1="50" y1="50" x2="50" y2="28" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round" />
+              <line id="minute-hand" x1="50" y1="50" x2="50" y2="20" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" />
+              <line id="second-hand" x1="50" y1="55" x2="50" y2="14" stroke="#ef4444" stroke-width="1.0" stroke-linecap="round" />
+              <circle cx="50" cy="50" r="3" fill="#ef4444" />
+            </svg>
+          </div>
+
+          <!-- Donation QR Code Card -->
+          <div class="w-56 rounded-2xl bg-white p-4 shadow-[0_15px_40px_rgba(0,0,0,0.8)] border border-emerald-400/40 text-center space-y-2.5">
+            <p class="font-arabic text-xs font-bold text-red-600 leading-tight">امسح ضوئيًا للتبرع للمسجد</p>
+            <p class="text-sm font-bold text-red-600 leading-none">สแกนบริจาคเพื่อมัสยิด</p>
+            <div class="w-40 h-40 mx-auto bg-slate-100 p-1 rounded-xl flex items-center justify-center overflow-hidden border-2 border-slate-200">
+              <img id="qr-img" src="" alt="QR บัญชีมัสยิด" class="w-full h-full object-contain" />
+            </div>
+            <p id="qr-account-label" class="text-[11px] font-mono font-bold text-slate-700">003-02-022540</p>
+            <p class="font-arabic text-emerald-800 text-xs font-bold">جزاكم الله خيرًا الجزاء</p>
+          </div>
+        </div>
+
+        <!-- Bottom Row: Countdown Pill -->
+        <div class="relative z-10 flex flex-col items-end gap-3 mt-auto">
+          <div class="rounded-full bg-slate-950/85 border border-slate-700/80 backdrop-blur-md px-5 py-2 flex items-center gap-3 shadow-2xl">
+            <div class="w-8 h-8 rounded-full bg-blue-600/90 flex items-center justify-center text-white text-base">🕒</div>
+            <div class="text-sm lg:text-base font-bold text-slate-100">
+              <span id="next-prayer-label-right">--</span>
+              <span id="countdown-display" class="font-mono text-xl lg:text-2xl text-emerald-400 ml-2">--:--:--</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TICKER BAR (Full width at bottom of frame) -->
+    <footer class="w-full h-9 lg:h-11 bg-slate-950 border-t border-slate-800 flex items-center overflow-hidden shrink-0 z-20">
+      <div class="shrink-0 h-full px-3 lg:px-4 bg-emerald-600 text-slate-950 font-bold text-xs lg:text-sm flex items-center gap-1.5 shadow-md">
+        <span>📢</span>
+        <span>ประกาศ</span>
+      </div>
+      <div class="flex-1 overflow-hidden relative">
+        <div id="ticker-text" class="animate-ticker text-xs lg:text-sm text-slate-100 font-medium">
+          ปิดโทรศัพท์หรือใช้โหมดปิดเสียงขณะอยู่ในบริเวณมัสยิด • ขออัลลอฮ์ทรงตอบรับการละหมาดและคุณงามความดีของทุกท่าน
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- PIN MODAL -->
+  <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="w-full max-w-xs rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl space-y-4">
+      <h3 class="text-base font-bold text-white text-center">🔒 กรุณาใส่รหัส PIN</h3>
+      <input id="pin-input" type="password" inputmode="numeric" placeholder="รหัส 4 หลัก"
+        class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-center font-mono text-lg tracking-widest text-white outline-none focus:border-emerald-500" />
+      <div class="flex gap-2">
+        <button id="btn-pin-cancel" type="button" class="flex-1 rounded-xl bg-slate-800 hover:bg-slate-700 py-2 text-sm text-slate-200 cursor-pointer">ยกเลิก</button>
+        <button id="btn-pin-submit" type="button" class="flex-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 py-2 text-sm font-bold text-slate-950 cursor-pointer">ตกลง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-3xl border border-slate-700 bg-slate-900 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-950/50">
+        <div>
+          <h2 class="text-lg font-bold text-white">⚙️ ตั้งค่าหน้าจอตารางละหมาด (Sidebar 6 ช่อง)</h2>
+          <p class="text-xs text-slate-400">ซิงค์ข้อมูลอัตโนมัติผ่าน Firebase Realtime Database</p>
+        </div>
+        <button id="btn-close-settings" type="button" class="rounded-xl bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-sm text-slate-200 cursor-pointer">✕ ปิด</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-6 space-y-6 text-sm">
+        <!-- 1. Mosque Info -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">ชื่อมัสยิด</label>
+            <input id="cfg-mosque-en" type="text" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-white outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">ที่อยู่มัสยิด</label>
+            <input id="cfg-mosque-address" type="text" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-white outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">เลือกจังหวัด / พื้นที่</label>
+            <select id="cfg-city" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-white outline-none focus:border-emerald-500">
+              <option value="6.8689,101.3706,ยะรัง, ปัตตานี">ยะรัง, ปัตตานี (ค่าเริ่มต้น)</option>
+              <option value="6.8695,101.2505,เมืองปัตตานี">เมืองปัตตานี</option>
+              <option value="6.5411,101.2804,ยะลา">ยะลา</option>
+              <option value="6.4255,101.8253,นราธิวาส">นราธิวาส</option>
+              <option value="7.0087,100.4747,สงขลา (หาดใหญ่)">สงขลา (หาดใหญ่)</option>
+              <option value="13.7563,100.5018,กรุงเทพมหานคร">กรุงเทพมหานคร</option>
+              <option value="7.8804,98.3923,ภูเก็ต">ภูเก็ต</option>
+              <option value="18.7883,98.9853,เชียงใหม่">เชียงใหม่</option>
+            </select>
+          </div>
+          <div class="flex items-end gap-2">
+            <button id="cfg-gps-btn" type="button" class="w-full rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/50 text-emerald-300 px-3 py-2 font-medium cursor-pointer">
+              📍 ดึงพิกัด GPS ปัจจุบัน
+            </button>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">ภาพพื้นหลัง (URL หรือชื่อไฟล์ใน GitHub)</label>
+            <input id="cfg-bg-url" type="text" placeholder="เช่น mosque-bg.jpg (เว้นว่างใช้ภาพเริ่มต้น)" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-white outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">วิธีคำนวณ (Aladhan Method)</label>
+            <select id="cfg-method" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-white outline-none focus:border-emerald-500">
+              <option value="11">11 - MUIS (สิงคโปร์ / ใกล้เคียงภูมิภาค)</option>
+              <option value="3">3 - Muslim World League (MWL)</option>
+              <option value="4">4 - Umm al-Qura (มักกะฮ์)</option>
+              <option value="5">5 - Egyptian General Authority</option>
+              <option value="2">2 - ISNA</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 2. Iqamah Offsets -->
+        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-3">
+          <h3 class="font-semibold text-emerald-300">⏱️ นาทีอิกอมะฮ์ (บวกเพิ่มจากเวลาเข้าเวลา) &amp; วันศุกร์</h3>
+          <div class="grid grid-cols-5 gap-2 text-center">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">ซุบฮิ</label>
+              <input id="cfg-iq-fajr" type="number" min="0" max="60" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1.5 text-center font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">ซุฮฺริ</label>
+              <input id="cfg-iq-dhuhr" type="number" min="0" max="60" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1.5 text-center font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">อัศริ</label>
+              <input id="cfg-iq-asr" type="number" min="0" max="60" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1.5 text-center font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">มัฆริบ</label>
+              <input id="cfg-iq-maghrib" type="number" min="0" max="60" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1.5 text-center font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">อิชาอ์</label>
+              <input id="cfg-iq-isha" type="number" min="0" max="60" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1.5 text-center font-mono" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">อิกอมะฮ์วันศุกร์ (ญุมุอะฮ์)</label>
+              <input id="cfg-jumuah-iqamah" type="time" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-1.5 font-mono" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2.5 Adhan Time Adjustment (+/- Minutes) -->
+        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-semibold text-emerald-300">🕒 ปรับชดเชยเวลาอาซาน (เพิ่ม/ลด นาที)</h3>
+              <p class="text-[11px] text-slate-400">ปรับได้ -30 ถึง +30 นาที</p>
+            </div>
+            <button id="btn-reset-adhan-offsets" type="button" class="shrink-0 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 text-xs text-amber-300 cursor-pointer">
+              รีเซ็ตเป็น 0
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-center">
+            <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2">
+              <label class="block text-[11px] text-slate-300 mb-1.5 font-medium">ซุบฮิ</label>
+              <div class="flex items-center justify-center gap-1">
+                <button type="button" data-offset-target="cfg-adj-fajr" data-step="-1" class="offset-step-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white font-bold cursor-pointer">-</button>
+                <input id="cfg-adj-fajr" type="number" min="-30" max="30" value="0" class="w-12 rounded-lg bg-slate-800 border border-slate-700 px-1 py-1 text-center font-mono text-xs text-white" />
+                <button type="button" data-offset-target="cfg-adj-fajr" data-step="1" class="offset-step-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white font-bold cursor-pointer">+</button>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2">
+              <label class="block text-[11px] text-amber-300 mb-1.5 font-medium">ชูรูก</label>
+              <div class="flex items-center justify-center gap-1">
+                <button type="button" data-offset-target="cfg-adj-sunrise" data-step="-1" class="offset-step-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white font-bold cursor-pointer">-</button>
+                <input id="cfg-adj-sunrise" type="number" min="-30" max="30" value="0" class="w-12 rounded-lg bg-slate-800 border border-slate-700 px-1 py-1 text-center font-mono text-xs text-white" />
+                <button type="button" data-offset-target="cfg-adj-sunrise" data-step="1" class="offset-step-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white font-bold cursor-pointer">+</button>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2">
+              <label class="block text-[11px] text-slate-300 mb-1.5 font-medium">ซุฮฺริ</label>
+              <div class="flex items-center justify-center gap-1">
+                <button type="button" data-offset-target="cfg-adj-dhuhr" data-step="-1" class="offset-step-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white font-bold cursor-pointer">-</button>
+                <input id="cfg-adj-dhuhr" type="number" min="-30" max="30" value="0" class="w-12 rounded-lg bg-slate-800 border border-slate-700 px-1 py-1 text-center font-mono text-xs text-white" />
+                <button type="button" data-offset-target="cfg-adj-dhuhr" data-step="1" class="offset-step-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white font-bold cursor-pointer">+</button>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2">
+              <label class="block text-[11px] text-slate-300 mb-1.5 font-medium">อัศริ</label>
+              <div class="flex items-center justify-center gap-1">
+                <button type="button" data-offset-target="cfg-adj-asr" data-step="-1" class="offset-step-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white font-bold cursor-pointer">-</button>
+                <input id="cfg-adj-asr" type="number" min="-30" max="30" value="0" class="w-12 rounded-lg bg-slate-800 border border-slate-700 px-1 py-1 text-center font-mono text-xs text-white" />
+                <button type="button" data-offset-target="cfg-adj-asr" data-step="1" class="offset-step-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white font-bold cursor-pointer">+</button>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2">
+              <label class="block text-[11px] text-slate-300 mb-1.5 font-medium">มัฆริบ</label>
+              <div class="flex items-center justify-center gap-1">
+                <button type="button" data-offset-target="cfg-adj-maghrib" data-step="-1" class="offset-step-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white font-bold cursor-pointer">-</button>
+                <input id="cfg-adj-maghrib" type="number" min="-30" max="30" value="0" class="w-12 rounded-lg bg-slate-800 border border-slate-700 px-1 py-1 text-center font-mono text-xs text-white" />
+                <button type="button" data-offset-target="cfg-adj-maghrib" data-step="1" class="offset-step-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white font-bold cursor-pointer">+</button>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2">
+              <label class="block text-[11px] text-slate-300 mb-1.5 font-medium">อิชาอ์</label>
+              <div class="flex items-center justify-center gap-1">
+                <button type="button" data-offset-target="cfg-adj-isha" data-step="-1" class="offset-step-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white font-bold cursor-pointer">-</button>
+                <input id="cfg-adj-isha" type="number" min="-30" max="30" value="0" class="w-12 rounded-lg bg-slate-800 border border-slate-700 px-1 py-1 text-center font-mono text-xs text-white" />
+                <button type="button" data-offset-target="cfg-adj-isha" data-step="1" class="offset-step-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white font-bold cursor-pointer">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Account & QR -->
+        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-3">
+          <h3 class="font-semibold text-emerald-300">💳 ข้อมูลบัญชีมัสยิด &amp; QR บริจาค</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">เลขที่บัญชีบริจาค</label>
+              <input id="cfg-account-number" type="text" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-1.5 font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">URL รูป QR Code หรือชื่อไฟล์ใน GitHub</label>
+              <input id="cfg-qr-url" type="text" placeholder="เช่น qr.png (เว้นว่างจะสร้าง QR อัตโนมัติ)" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs font-mono" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Ticker, Sound Test & Demo Time -->
+        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-semibold text-emerald-300">📢 แถบข้อความวิ่ง, เสียงเตือน &amp; จำลองเวลา</h3>
+            <button id="btn-test-sound" type="button" class="rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-300 px-3 py-1.5 text-xs font-bold cursor-pointer">
+              🔊 ทดสอบเสียงเตือนอาซาน
+            </button>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">ข้อความ Ticker ด้านล่าง</label>
+            <input id="cfg-ticker" type="text" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2" />
+          </div>
+          <div class="flex items-center gap-3">
+            <label for="cfg-ticker-speed" class="text-xs text-slate-400 shrink-0">ความเร็ว (วินาที/รอบ):</label>
+            <input id="cfg-ticker-speed" type="range" min="10" max="90" step="1" value="35" class="flex-1 accent-emerald-500 cursor-pointer" />
+            <span id="cfg-ticker-speed-label" class="text-xs font-mono text-emerald-300 w-16 text-right">35 วิ</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="text-xs text-slate-400 mr-1">จำลองเวลา:</span>
+            <button type="button" data-demo="05:15" class="demo-btn rounded-lg bg-slate-800 hover:bg-emerald-600 px-2.5 py-1 text-xs cursor-pointer">ซุบฮิ (05:15)</button>
+            <button type="button" data-demo="12:40" class="demo-btn rounded-lg bg-slate-800 hover:bg-emerald-600 px-2.5 py-1 text-xs cursor-pointer">ซุฮฺริ (12:40)</button>
+            <button type="button" data-demo="15:45" class="demo-btn rounded-lg bg-slate-800 hover:bg-emerald-600 px-2.5 py-1 text-xs cursor-pointer">อัศริ (15:45)</button>
+            <button type="button" data-demo="18:15" class="demo-btn rounded-lg bg-slate-800 hover:bg-emerald-600 px-2.5 py-1 text-xs cursor-pointer">มัฆริบ (18:15)</button>
+            <button type="button" data-demo="19:30" class="demo-btn rounded-lg bg-slate-800 hover:bg-emerald-600 px-2.5 py-1 text-xs cursor-pointer">อิชาอ์ (19:30)</button>
+            <button type="button" data-demo="" class="demo-btn rounded-lg bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 px-2.5 py-1 text-xs cursor-pointer">เวลาจริง</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between px-6 py-4 border-t border-slate-800 bg-slate-950/50">
+        <button id="btn-reset-defaults" type="button" class="rounded-xl bg-slate-800 hover:bg-red-900/60 text-slate-300 hover:text-red-200 px-4 py-2 text-xs font-medium cursor-pointer">
+          คืนค่าเริ่มต้น
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btn-cancel-settings" type="button" class="rounded-xl bg-slate-800 hover:bg-slate-700 px-4 py-2 text-sm cursor-pointer">ยกเลิก</button>
+          <button id="btn-save-settings" type="button" class="rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-5 py-2 text-sm cursor-pointer shadow-lg">
+            บันทึกการตั้งค่า
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Adhan Audio -->
+  <audio id="adhan-audio" src="adhan.mp3" preload="auto"></audio>
+
+  <script>
+    const STORAGE_KEY = 'mosque_tv_sidebar_v2';
+    const ADMIN_PIN = '7426'; // เปลี่ยนรหัส PIN แอดมินได้ที่นี่
+    const FIREBASE_DB_URL = 'https://mharamain-default-rtdb.asia-southeast1.firebasedatabase.app/config_sidebar.json';
+
+    const createQrSvg = (text) => {
+      const safe = String(text || 'MOSQUE').slice(0, 24);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+        <rect width="160" height="160" fill="#ffffff"/>
+        <rect x="14" y="14" width="42" height="42" rx="6" fill="none" stroke="#064e3b" stroke-width="8"/>
+        <rect x="26" y="26" width="18" height="18" fill="#064e3b"/>
+        <rect x="104" y="14" width="42" height="42" rx="6" fill="none" stroke="#064e3b" stroke-width="8"/>
+        <rect x="116" y="26" width="18" height="18" fill="#064e3b"/>
+        <rect x="14" y="104" width="42" height="42" rx="6" fill="none" stroke="#064e3b" stroke-width="8"/>
+        <rect x="26" y="116" width="18" height="18" fill="#064e3b"/>
+        <rect x="70" y="20" width="12" height="12" fill="#0f172a"/>
+        <rect x="70" y="44" width="12" height="24" fill="#0f172a"/>
+        <rect x="20" y="72" width="28" height="12" fill="#0f172a"/>
+        <rect x="64" y="76" width="32" height="16" fill="#065f46"/>
+        <rect x="108" y="72" width="34" height="12" fill="#0f172a"/>
+        <rect x="72" y="104" width="16" height="36" fill="#0f172a"/>
+        <rect x="104" y="104" width="18" height="18" fill="#065f46"/>
+        <rect x="128" y="124" width="18" height="18" fill="#0f172a"/>
+        <text x="80" y="155" text-anchor="middle" fill="#064e3b" font-size="9" font-family="monospace">${safe}</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    };
+
+    const DEFAULT_CONFIG = {
+      mosqueEn: 'Masjid al-Haramain FTU',
+      mosqueAddress: '135/8 M.3 Khau Tum, Yarang, Pattani 94160',
+      lat: 6.8689,
+      lng: 101.3706,
+      cityLabel: 'ยะรัง, ปัตตานี',
+      method: 11,
+      bgUrl: '',
+      iqamah: { Fajr: 17, Dhuhr: 15, Asr: 19, Maghrib: 13, Isha: 18 },
+      adhanOffset: { Fajr: 0, Sunrise: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 },
+      jumuahIqamah: '12:50',
+      accountNumber: '003-02-022540',
+      qrUrl: '',
+      ticker: 'ปิดโทรศัพท์หรือใช้โหมดปิดเสียงขณะอยู่ในบริเวณมัสยิด • ขออัลลอฮ์ทรงตอบรับการละหมาดและคุณงามความดีของทุกท่าน',
+      tickerSpeed: 35,
+      demoTime: ''
+    };
+
+    const PRAYER_DEFS = [
+      { key: 'Fajr',    th: 'ซุบฮิ',  en: 'Subh',    icon: '🌅' },
+      { key: 'Sunrise', th: 'ชูรูก',   en: 'Syuruk',  icon: '☀️' },
+      { key: 'Dhuhr',   th: 'ซุฮฺริ',  en: 'Dhuhr',   icon: '☀️', fridayTh: 'วันศุกร์ (Jumaat)' },
+      { key: 'Asr',     th: 'อัศริ',  en: 'Asr',     icon: '🌤️' },
+      { key: 'Maghrib', th: 'มัฆริบ', en: 'Maghrib', icon: '🌇' },
+      { key: 'Isha',    th: 'อิชาอ์',  en: 'Isha',    icon: '🌙' }
+    ];
+
+    let config = loadConfig();
+    let timings = null;
+    let hudVisible = true;
+    let soundEnabled = false;
+    let audioCtx = null;
+    let lastAlertedSlot = '';
+    let lastServerJson = '';
+
+    function checkIsAdmin() {
+      return new URLSearchParams(window.location.search).get('admin') === '1';
+    }
+
+    function mergeConfig(parsed) {
+      return {
+        ...structuredClone(DEFAULT_CONFIG),
+        ...parsed,
+        iqamah: { ...DEFAULT_CONFIG.iqamah, ...(parsed.iqamah || {}) },
+        adhanOffset: { ...DEFAULT_CONFIG.adhanOffset, ...(parsed.adhanOffset || {}) }
+      };
+    }
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_CONFIG);
+        return mergeConfig(JSON.parse(raw));
+      } catch (err) {
+        return structuredClone(DEFAULT_CONFIG);
+      }
+    }
+
+    async function loadServerConfig() {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (!data || typeof data !== 'object' || !data.mosqueEn) return false;
+
+        const incomingJson = JSON.stringify(data);
+        if (incomingJson === lastServerJson) return true;
+        lastServerJson = incomingJson;
+
+        config = mergeConfig(data);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (_) {}
+        applyStaticConfigToUI();
+        fetchPrayerTimes();
+        updateClocksAndCountdown();
+        return true;
+      } catch (err) {
+        console.info('Firebase load failed, using localStorage.', err);
+      }
+      return false;
+    }
+
+    async function saveConfig() {
+      const payload = JSON.stringify(config);
+      try {
+        localStorage.setItem(STORAGE_KEY, payload);
+      } catch (err) {
+        console.warn('localStorage full or unavailable:', err);
+      }
+
+      try {
+        const res = await fetch(FIREBASE_DB_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload
+        });
+        if (!res.ok) {
+          showToast('บันทึกลง Firebase ไม่สำเร็จ (กรุณาเช็ก Rules ใน Firebase)', 'warn');
+          return false;
+        }
+        lastServerJson = payload;
+        return true;
+      } catch (err) {
+        showToast('เชื่อมต่อ Firebase ไม่ได้ บันทึกลงเครื่องไว้ชั่วคราว', 'warn');
+        return false;
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-message');
+      icon.textContent = type === 'warn' ? '⚠️' : '✅';
+      text.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    function playChimeSound() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.25, audioCtx.currentTime + i * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.22 + 0.6);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + i * 0.22);
+          osc.stop(audioCtx.currentTime + i * 0.22 + 0.6);
+        });
+      } catch (err) {
+        console.warn('AudioContext error:', err);
+      }
+    }
+
+    function triggerAdhanAlert(prayerLabel, forcePlay = false) {
+      showToast('🕌 เข้าเวลาละหมาด ' + prayerLabel + ' แล้ว');
+      if (!soundEnabled && !forcePlay) return;
+      const audioEl = document.getElementById('adhan-audio');
+      if (audioEl && audioEl.getAttribute('src')) {
+        audioEl.currentTime = 0;
+        audioEl.play().catch(() => playChimeSound());
+      } else {
+        playChimeSound();
+      }
+    }
+
+    function checkAdhanAlert(now) {
+      if (!timings) return;
+      const pad = n => String(n).padStart(2, '0');
+      const currentHHMM = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const todayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+      const alertKeys = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+      for (const key of alertKeys) {
+        const adhanTime = getAdjustedTime(key);
+        const slotId = `${todayKey}-${key}`;
+        if (currentHHMM === adhanTime && now.getSeconds() === 0 && lastAlertedSlot !== slotId) {
+          lastAlertedSlot = slotId;
+          const def = PRAYER_DEFS.find(p => p.key === key);
+          triggerAdhanAlert(def ? def.th : key);
+          break;
+        }
+      }
+    }
+
+    function clampTickerSpeed(val) {
+      const num = parseInt(val, 10);
+      if (Number.isNaN(num)) return 35;
+      return Math.max(10, Math.min(90, num));
+    }
+
+    function clampOffset(val) {
+      const num = parseInt(val, 10);
+      if (Number.isNaN(num)) return 0;
+      return Math.max(-30, Math.min(30, num));
+    }
+
+    function parseHHMM(str) {
+      if (!str || typeof str !== 'string') return null;
+      const match = str.trim().match(/^(\d{1,2}):(\d{2})/);
+      if (!match) return null;
+      return { h: parseInt(match[1], 10), m: parseInt(match[2], 10) };
+    }
+
+    function addMinutes(hhmm, delta) {
+      const parsed = parseHHMM(hhmm);
+      if (!parsed) return '--:--';
+      let total = parsed.h * 60 + parsed.m + (Number(delta) || 0);
+      total = ((total % 1440) + 1440) % 1440;
+      const h = String(Math.floor(total / 60)).padStart(2, '0');
+      const m = String(total % 60).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function getAdjustedTime(key) {
+      if (!timings || !timings[key]) return '--:--';
+      const raw = String(timings[key]).split(' ')[0];
+      const offset = Number((config.adhanOffset && config.adhanOffset[key]) || 0);
+      return addMinutes(raw, offset);
+    }
+
+    function getEffectiveNow() {
+      const realNow = new Date();
+      if (!config.demoTime) return realNow;
+      const parsed = parseHHMM(config.demoTime);
+      if (!parsed) return realNow;
+      const demo = new Date(realNow);
+      demo.setHours(parsed.h, parsed.m, realNow.getSeconds(), 0);
+      return demo;
+    }
+
+    function applyStaticConfigToUI() {
+      document.getElementById('mosque-name-en').textContent = config.mosqueEn || DEFAULT_CONFIG.mosqueEn;
+      document.getElementById('mosque-address').textContent = config.mosqueAddress || DEFAULT_CONFIG.mosqueAddress;
+      document.getElementById('qr-account-label').textContent = config.accountNumber || DEFAULT_CONFIG.accountNumber;
+
+      const tickerEl = document.getElementById('ticker-text');
+      tickerEl.textContent = config.ticker || DEFAULT_CONFIG.ticker;
+      tickerEl.style.animationDuration = `${clampTickerSpeed(config.tickerSpeed)}s`;
+
+      const mainDisplay = document.getElementById('main-display-area');
+      mainDisplay.style.backgroundImage = config.bgUrl
+        ? `url('${config.bgUrl}')`
+        : "url('https://images.unsplash.com/photo-1590075865003-e48277faa558?q=80&w=1600&auto=format&fit=crop')";
+
+      const qrImg = document.getElementById('qr-img');
+      qrImg.src = config.qrUrl || createQrSvg(config.accountNumber);
+      qrImg.onerror = () => { qrImg.src = createQrSvg(config.accountNumber); };
+
+      const demoBadge = document.getElementById('demo-badge');
+      if (config.demoTime) {
+        demoBadge.classList.remove('hidden');
+        demoBadge.classList.add('flex');
+      } else {
+        demoBadge.classList.add('hidden');
+        demoBadge.classList.remove('flex');
+      }
+    }
+
+    async function fetchPrayerTimes() {
+      const url = `https://api.aladhan.com/v1/timings?latitude=${config.lat}&longitude=${config.lng}&method=${config.method}`;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.code !== 200) throw new Error('API Error');
+
+        timings = data.data.timings;
+        const h = data.data.date.hijri;
+
+        const now = getEffectiveNow();
+        const daysMalay = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+        const monthsMalay = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
+        const hijriMonthTrans = {
+          'Muharram': 'Muharram', 'Safar': 'Safar', "Rabi' al-awwal": 'Rabiulawal',
+          "Rabi' ath-thani": 'Rabiulakhir', 'Jumada al-ula': 'Jumada Ula', 'Jumada al-akhirah': 'Jumada Akhir',
+          'Rajab': 'Rejab', "Sha'ban": 'Syaaban', 'Ramadan': 'Ramadan', 'Shawwal': 'Syawal',
+          "Dhu al-Qi'dah": 'Zulkaedah', 'Dhu al-Hijjah': 'Zulhijjah'
+        }[h.month.en] || h.month.en;
+
+        const dateStripString = `${daysMalay[now.getDay()]} ${now.getDate()} ${monthsMalay[now.getMonth()]} ${now.getFullYear()} / ${h.day} ${hijriMonthTrans} ${h.year}H`;
+        document.getElementById('display-date-strip').textContent = dateStripString;
+
+        renderPrayerCards();
+      } catch (err) {
+        timings = { Fajr: '05:12', Sunrise: '06:24', Dhuhr: '12:30', Asr: '16:06', Maghrib: '18:12', Isha: '19:25' };
+        document.getElementById('display-date-strip').textContent = 'โหมดออฟไลน์ (เวลาประมาณการ)';
+        renderPrayerCards();
+      }
+    }
+
+    function getScheduleStatus(now) {
+      if (!timings) return { nextKey: 'Fajr', activeKey: null, nextDate: null };
+
+      const order = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+      const entries = order.map(key => {
+        const adj = getAdjustedTime(key);
+        const parsed = parseHHMM(adj);
+        const d = new Date(now);
+        d.setHours(parsed ? parsed.h : 0, parsed ? parsed.m : 0, 0, 0);
+        return { key, date: d, adhan: adj };
+      });
+
+      let nextEntry = entries.find(e => e.date > now);
+      let activeKey = null;
+
+      if (!nextEntry) {
+        const fajrTomorrow = new Date(entries[0].date);
+        fajrTomorrow.setDate(fajrTomorrow.getDate() + 1);
+        nextEntry = { key: 'Fajr', date: fajrTomorrow, adhan: entries[0].adhan };
+        activeKey = 'Isha';
+      } else {
+        const idx = entries.findIndex(e => e.key === nextEntry.key);
+        if (idx > 0) activeKey = entries[idx - 1].key;
+      }
+
+      return { nextKey: nextEntry.key, activeKey, nextDate: nextEntry.date, nextAdhan: nextEntry.adhan };
+    }
+
+    function renderPrayerCards() {
+      if (!timings) return;
+      const now = getEffectiveNow();
+      const status = getScheduleStatus(now);
+      const isFriday = now.getDay() === 5;
+      const grid = document.getElementById('sidebar-prayer-grid');
+
+      grid.innerHTML = PRAYER_DEFS.map(def => {
+        const isNext = def.key === status.nextKey;
+        const isCurrent = def.key === status.activeKey;
+        const adjustedAdhan = getAdjustedTime(def.key);
+
+        let subText = '';
+        if (def.key === 'Sunrise') {
+          subText = `${adjustedAdhan} - ${addMinutes(adjustedAdhan, 15)}`;
+        } else if (def.key === 'Dhuhr' && isFriday) {
+          subText = `IQAMAH ${config.jumuahIqamah}`;
+        } else {
+          const iqOffset = config.iqamah[def.key] ?? 10;
+          const iqTime = addMinutes(adjustedAdhan, iqOffset);
+          subText = `IQAMAH ${iqTime}`;
+        }
+
+        const labelTh = (def.key === 'Dhuhr' && isFriday) ? def.fridayTh : `${def.th} (${def.en})`;
+
+        const highlightClass = isNext
+          ? 'active-prayer-glow bg-blue-600/90 text-white ring-2 ring-emerald-400'
+          : isCurrent
+            ? 'bg-slate-900 border-l-4 border-emerald-400'
+            : 'bg-slate-900/60 border border-slate-800/80';
+
+        return `
+          <div class="flex-1 rounded-xl px-4 py-2.5 flex items-center justify-between transition-all ${highlightClass}">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="text-2xl shrink-0">${def.icon}</span>
+              <div class="min-w-0">
+                <div class="text-sm lg:text-base text-white font-bold truncate">${labelTh}</div>
+                <div class="text-[11px] text-emerald-300 font-bold font-mono tracking-wider">${subText}</div>
+              </div>
+            </div>
+            <div class="text-2xl lg:text-4xl font-extrabold font-mono tracking-tight shrink-0">${adjustedAdhan}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateClocksAndCountdown() {
+      const now = getEffectiveNow();
+      const h = now.getHours();
+      const m = now.getMinutes();
+      const s = now.getSeconds();
+      const pad = n => String(n).padStart(2, '0');
+
+      const secDeg = s * 6;
+      const minDeg = m * 6 + s * 0.1;
+      const hrDeg = ((h % 12) + m / 60) * 30;
+      document.getElementById('second-hand').setAttribute('transform', `rotate(${secDeg} 50 50)`);
+      document.getElementById('minute-hand').setAttribute('transform', `rotate(${minDeg} 50 50)`);
+      document.getElementById('hour-hand').setAttribute('transform', `rotate(${hrDeg} 50 50)`);
+      document.getElementById('digital-clock-mini').textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+
+      if (!timings) return;
+      const status = getScheduleStatus(now);
+      const diffMs = Math.max(0, status.nextDate - now);
+      const dh = pad(Math.floor(diffMs / 3600000));
+      const dm = pad(Math.floor((diffMs % 3600000) / 60000));
+      const ds = pad(Math.floor((diffMs % 60000) / 1000));
+
+      const isFriday = now.getDay() === 5;
+      const nextDef = PRAYER_DEFS.find(p => p.key === status.nextKey) || PRAYER_DEFS[0];
+      const nextLabel = (nextDef.key === 'Dhuhr' && isFriday) ? nextDef.fridayTh : `${nextDef.th} (${nextDef.en})`;
+
+      document.getElementById('next-prayer-label-right').textContent = nextLabel;
+      document.getElementById('countdown-display').textContent = `-${dh}:${dm}:${ds}`;
+
+      if (s === 0) {
+        renderPrayerCards();
+      }
+      checkAdhanAlert(now);
+    }
+
+    function initClockTicks() {
+      const group = document.getElementById('clock-ticks');
+      let lines = '';
+      for (let i = 0; i < 60; i++) {
+        const angle = (i * 6 * Math.PI) / 180;
+        const r1 = i % 5 === 0 ? 38 : 41;
+        const r2 = 44;
+        const x1 = 50 + r1 * Math.sin(angle);
+        const y1 = 50 - r1 * Math.cos(angle);
+        const x2 = 50 + r2 * Math.sin(angle);
+        const y2 = 50 - r2 * Math.cos(angle);
+        const color = i % 5 === 0 ? '#10b981' : '#64748b';
+        lines += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="${i % 5 === 0 ? '1.5' : '0.8'}" />`;
+      }
+      group.innerHTML = lines;
+    }
+
+    function openSettings() {
+      if (!checkIsAdmin()) return;
+      const pinModal = document.getElementById('pin-modal');
+      const pinInput = document.getElementById('pin-input');
+      pinInput.value = '';
+      pinModal.classList.remove('hidden');
+      pinModal.classList.add('flex');
+      setTimeout(() => pinInput.focus(), 100);
+    }
+
+    function showSettingsModal() {
+      try {
+        document.getElementById('cfg-mosque-en').value = config.mosqueEn || '';
+        document.getElementById('cfg-mosque-address').value = config.mosqueAddress || '';
+        document.getElementById('cfg-bg-url').value = config.bgUrl || '';
+        document.getElementById('cfg-account-number').value = config.accountNumber || '';
+        document.getElementById('cfg-qr-url').value = config.qrUrl || '';
+        document.getElementById('cfg-ticker').value = config.ticker || '';
+        document.getElementById('cfg-method').value = String(config.method || 11);
+
+        const speedVal = clampTickerSpeed(config.tickerSpeed);
+        document.getElementById('cfg-ticker-speed').value = speedVal;
+        document.getElementById('cfg-ticker-speed-label').textContent = `${speedVal} วิ`;
+
+        document.getElementById('cfg-iq-fajr').value = config.iqamah?.Fajr ?? 17;
+        document.getElementById('cfg-iq-dhuhr').value = config.iqamah?.Dhuhr ?? 15;
+        document.getElementById('cfg-iq-asr').value = config.iqamah?.Asr ?? 19;
+        document.getElementById('cfg-iq-maghrib').value = config.iqamah?.Maghrib ?? 13;
+        document.getElementById('cfg-iq-isha').value = config.iqamah?.Isha ?? 18;
+        document.getElementById('cfg-jumuah-iqamah').value = config.jumuahIqamah || '12:50';
+
+        document.getElementById('cfg-adj-fajr').value = config.adhanOffset?.Fajr || 0;
+        document.getElementById('cfg-adj-sunrise').value = config.adhanOffset?.Sunrise || 0;
+        document.getElementById('cfg-adj-dhuhr').value = config.adhanOffset?.Dhuhr || 0;
+        document.getElementById('cfg-adj-asr').value = config.adhanOffset?.Asr || 0;
+        document.getElementById('cfg-adj-maghrib').value = config.adhanOffset?.Maghrib || 0;
+        document.getElementById('cfg-adj-isha').value = config.adhanOffset?.Isha || 0;
+
+        const citySelect = document.getElementById('cfg-city');
+        const matched = Array.from(citySelect.options).find(opt => opt.value.endsWith(config.cityLabel));
+        if (matched) citySelect.value = matched.value;
+      } catch (err) {
+        console.error('Load settings error:', err);
+      }
+
+      const modal = document.getElementById('settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettings() {
+      const modal = document.getElementById('settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function bindEvents() {
+      const isAdmin = checkIsAdmin();
+      const openBtn = document.getElementById('btn-open-settings');
+      if (isAdmin) {
+        openBtn.classList.remove('hidden');
+        openBtn.classList.add('flex');
+      }
+
+      openBtn.addEventListener('click', openSettings);
+      document.getElementById('btn-close-settings').addEventListener('click', closeSettings);
+      document.getElementById('btn-cancel-settings').addEventListener('click', closeSettings);
+
+      // PIN Modal
+      const pinModal = document.getElementById('pin-modal');
+      const pinInput = document.getElementById('pin-input');
+
+      const verifyPin = () => {
+        if (pinInput.value.trim() === ADMIN_PIN) {
+          pinModal.classList.add('hidden');
+          pinModal.classList.remove('flex');
+          showSettingsModal();
+        } else {
+          showToast('รหัส PIN ไม่ถูกต้อง', 'warn');
+          pinInput.value = '';
+          pinInput.focus();
+        }
+      };
+
+      document.getElementById('btn-pin-submit').addEventListener('click', verifyPin);
+      document.getElementById('btn-pin-cancel').addEventListener('click', () => {
+        pinModal.classList.add('hidden');
+        pinModal.classList.remove('flex');
+      });
+      pinInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') verifyPin();
+      });
+
+      // Sound Toggle & Test
+      document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        document.getElementById('sound-label').textContent = soundEnabled ? 'เปิดเสียง' : 'ปิดเสียง';
+        if (soundEnabled) {
+          playChimeSound();
+          showToast('เปิดเสียงเตือนเข้าเวลาอาซานแล้ว');
+        } else {
+          const audioEl = document.getElementById('adhan-audio');
+          if (audioEl) audioEl.pause();
+          showToast('ปิดเสียงเตือนแล้ว', 'warn');
+        }
+      });
+
+      document.getElementById('btn-test-sound').addEventListener('click', () => {
+        soundEnabled = true;
+        document.getElementById('sound-icon').textContent = '🔊';
+        document.getElementById('sound-label').textContent = 'เปิดเสียง';
+        triggerAdhanAlert('ทดสอบระบบเสียง', true);
+      });
+
+      document.getElementById('btn-fullscreen').addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (err) {
+          showToast('ไม่สามารถสลับโหมดเต็มจอได้', 'warn');
+        }
+      });
+
+      document.getElementById('btn-toggle-hud').addEventListener('click', () => {
+        hudVisible = !hudVisible;
+        const fsBtn = document.getElementById('btn-fullscreen');
+        const soundBtn = document.getElementById('btn-toggle-sound');
+        const icon = document.getElementById('hud-icon');
+        if (isAdmin) {
+          openBtn.classList.toggle('hidden', !hudVisible);
+          openBtn.classList.toggle('flex', hudVisible);
+        }
+        soundBtn.classList.toggle('hidden', !hudVisible);
+        fsBtn.classList.toggle('hidden', !hudVisible);
+        icon.textContent = hudVisible ? '👁️' : '⚙️';
+      });
+
+      document.getElementById('cfg-ticker-speed').addEventListener('input', (e) => {
+        document.getElementById('cfg-ticker-speed-label').textContent = `${clampTickerSpeed(e.target.value)} วิ`;
+      });
+
+      document.querySelectorAll('.offset-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.dataset.offsetTarget);
+          if (!input) return;
+          const step = Number(btn.dataset.step) || 0;
+          input.value = clampOffset(Number(input.value || 0) + step);
+        });
+      });
+
+      document.getElementById('btn-reset-adhan-offsets').addEventListener('click', () => {
+        ['cfg-adj-fajr', 'cfg-adj-sunrise', 'cfg-adj-dhuhr', 'cfg-adj-asr', 'cfg-adj-maghrib', 'cfg-adj-isha'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = 0;
+        });
+        showToast('รีเซ็ตค่าชดเชยเวลาเป็น 0 นาทีแล้ว (กดบันทึกเพื่อใช้งาน)');
+      });
+
+      document.getElementById('cfg-gps-btn').addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          showToast('เบราว์เซอร์ไม่รองรับ GPS', 'warn');
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(pos => {
+          config.lat = Number(pos.coords.latitude.toFixed(4));
+          config.lng = Number(pos.coords.longitude.toFixed(4));
+          config.cityLabel = `GPS (${config.lat}, ${config.lng})`;
+          showToast(`พิกัดอัปเดต: ${config.cityLabel}`);
+          fetchPrayerTimes();
+        }, () => showToast('เข้าถึง GPS ไม่สำเร็จ', 'warn'));
+      });
+
+      document.querySelectorAll('.demo-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          config.demoTime = btn.dataset.demo || '';
+          saveConfig();
+          applyStaticConfigToUI();
+          renderPrayerCards();
+          updateClocksAndCountdown();
+          showToast(config.demoTime ? `จำลองเวลา ${config.demoTime} น.` : 'กลับสู่เวลาจริงแล้ว');
+        });
+      });
+
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        config.demoTime = '';
+        saveConfig();
+        applyStaticConfigToUI();
+        renderPrayerCards();
+        updateClocksAndCountdown();
+      });
+
+      document.getElementById('btn-reset-defaults').addEventListener('click', async () => {
+        config = structuredClone(DEFAULT_CONFIG);
+        await saveConfig();
+        applyStaticConfigToUI();
+        fetchPrayerTimes();
+        closeSettings();
+        showToast('คืนค่าเริ่มต้นเรียบร้อยแล้ว');
+      });
+
+      document.getElementById('btn-save-settings').addEventListener('click', async () => {
+        const cityVal = document.getElementById('cfg-city').value;
+        const [lat, lng, ...nameParts] = cityVal.split(',');
+
+        config.mosqueEn = document.getElementById('cfg-mosque-en').value.trim() || DEFAULT_CONFIG.mosqueEn;
+        config.mosqueAddress = document.getElementById('cfg-mosque-address').value.trim() || DEFAULT_CONFIG.mosqueAddress;
+        config.lat = Number(lat) || DEFAULT_CONFIG.lat;
+        config.lng = Number(lng) || DEFAULT_CONFIG.lng;
+        config.cityLabel = nameParts.join(',') || DEFAULT_CONFIG.cityLabel;
+        config.bgUrl = document.getElementById('cfg-bg-url').value.trim();
+        config.accountNumber = document.getElementById('cfg-account-number').value.trim();
+        config.qrUrl = document.getElementById('cfg-qr-url').value.trim();
+        config.ticker = document.getElementById('cfg-ticker').value.trim() || DEFAULT_CONFIG.ticker;
+        config.tickerSpeed = clampTickerSpeed(document.getElementById('cfg-ticker-speed').value);
+        config.method = Number(document.getElementById('cfg-method').value) || 11;
+
+        config.iqamah = {
+          Fajr: Number(document.getElementById('cfg-iq-fajr').value) || 0,
+          Dhuhr: Number(document.getElementById('cfg-iq-dhuhr').value) || 0,
+          Asr: Number(document.getElementById('cfg-iq-asr').value) || 0,
+          Maghrib: Number(document.getElementById('cfg-iq-maghrib').value) || 0,
+          Isha: Number(document.getElementById('cfg-iq-isha').value) || 0
+        };
+        config.adhanOffset = {
+          Fajr: clampOffset(document.getElementById('cfg-adj-fajr').value),
+          Sunrise: clampOffset(document.getElementById('cfg-adj-sunrise').value),
+          Dhuhr: clampOffset(document.getElementById('cfg-adj-dhuhr').value),
+          Asr: clampOffset(document.getElementById('cfg-adj-asr').value),
+          Maghrib: clampOffset(document.getElementById('cfg-adj-maghrib').value),
+          Isha: clampOffset(document.getElementById('cfg-adj-isha').value)
+        };
+        config.jumuahIqamah = document.getElementById('cfg-jumuah-iqamah').value || '12:50';
+
+        const savedFirebase = await saveConfig();
+        applyStaticConfigToUI();
+        fetchPrayerTimes();
+        closeSettings();
+        showToast(savedFirebase ? 'บันทึกการตั้งค่าขึ้น Firebase เรียบร้อย' : 'บันทึกการตั้งค่าลงเครื่องเรียบร้อย');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      initClockTicks();
+      bindEvents();
+      applyStaticConfigToUI();
+      await loadServerConfig();
+      fetchPrayerTimes();
+      updateClocksAndCountdown();
+      setInterval(updateClocksAndCountdown, 1000);
+      setInterval(loadServerConfig, 60 * 1000); // ซิงค์ข้อมูลจาก Firebase อัตโนมัติทุก 1 นาที
+      setInterval(fetchPrayerTimes, 6 * 60 * 60 * 1000);
+    });
+  </script>
+</body>
+</html>
