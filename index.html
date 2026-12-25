@@ -690,12 +690,15 @@
       }
     }
 
+    // นำลิงก์จาก Firebase Realtime Database มาวางแทนที่ด้านล่างนี้ (ต้องลงท้ายด้วย /config.json)
+    const FIREBASE_DB_URL = 'https://mharamain-default-rtdb.asia-southeast1.firebasedatabase.app/config.json';
+
     async function loadServerConfig() {
+      if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes('YOUR-PROJECT-ID')) return false;
       try {
-        const res = await fetch(`save.php?t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`${FIREBASE_DB_URL}?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return false;
         const data = await res.json();
-        if (data && data.status === 'empty') return false;
         if (data && typeof data === 'object' && data.mosqueTh) {
           config = mergeConfig(data);
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (_) {}
@@ -705,7 +708,7 @@
           return true;
         }
       } catch (err) {
-        console.info('Server config not available, using localStorage.');
+        console.info('Firebase load failed, using localStorage.', err);
       }
       return false;
     }
@@ -717,20 +720,24 @@
         console.warn('localStorage full or unavailable:', err);
       }
 
+      if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes('YOUR-PROJECT-ID')) {
+        showToast('กรุณาใส่ลิงก์ Firebase ในโค้ดก่อน', 'warn');
+        return false;
+      }
+
       try {
-        const res = await fetch('save.php', {
-          method: 'POST',
+        const res = await fetch(FIREBASE_DB_URL, {
+          method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(config)
         });
-        const result = await res.json();
-        if (!res.ok || result.status !== 'ok') {
-          showToast('บันทึกลงเครื่องแล้ว (แต่บันทึกลงเซิร์ฟเวอร์ไม่สำเร็จ)', 'warn');
+        if (!res.ok) {
+          showToast('บันทึกลง Firebase ไม่สำเร็จ (เช็กสิทธิ์ Rules)', 'warn');
           return false;
         }
         return true;
       } catch (err) {
-        showToast('บันทึกลงเครื่องแล้ว (ไม่พบ save.php บนเซิร์ฟเวอร์)', 'warn');
+        showToast('เชื่อมต่อ Firebase ไม่ได้ บันทึกลงเครื่องไว้ชั่วคราว', 'warn');
         return false;
       }
     }
@@ -1372,6 +1379,8 @@
       updateClocksAndCountdown();
       setInterval(updateClocksAndCountdown, 1000);
       setInterval(fetchPrayerTimes, 6 * 60 * 60 * 1000);
+      // เช็กค่าตั้งค่าใหม่จาก Firebase อัตโนมัติทุก 1 นาที
+      setInterval(loadServerConfig, 60 * 1000);
     });
   </script>
 </body>
