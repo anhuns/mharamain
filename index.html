@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jadwal Solat M.Haramain (16:9 TV &amp; Mobile Display)</title>
+  <title>Jadwal Solat M.Haramain (TV &amp; Mobile Display)</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -629,6 +629,7 @@
     let soundEnabled = false;
     let audioCtx = null;
     let lastAlertedSlot = '';
+    let lastIqamahAlertedSlot = '';
 
     function playChimeSound() {
       try {
@@ -654,6 +655,36 @@
       }
     }
 
+// เสียงติ๊ด-ติ๊ด-ติ๊ด เมื่อถึงเวลาอิกอมะฮ์ (Iqamah)
+    function playIqamahBeep() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const beepTimes = [0, 0.35, 0.70, 1.05];
+        beepTimes.forEach((delay, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = idx === beepTimes.length - 1 ? 1046.5 : 880;
+          gain.gain.setValueAtTime(0.32, audioCtx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + 0.22);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + delay);
+          osc.stop(audioCtx.currentTime + delay + 0.22);
+        });
+      } catch (err) {
+        console.warn('Iqamah beep error:', err);
+      }
+    }
+
+    function triggerIqamahAlert(prayerLabel, iqamahTime = '') {
+      showToast(`⏱️ ถึงเวลาอิกอมะฮ์ ${prayerLabel} (${iqamahTime} น.)`);
+      if (!soundEnabled) return;
+      playIqamahBeep();
+    }
 function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay = false) {
       showToast(`🕌 เข้าเวลาละหมาด ${prayerLabel} แล้ว`);
 
@@ -697,6 +728,19 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
           const labelTh = (key === 'Dhuhr' && isFriday) ? 'ญุมุอะฮ์' : (def ? def.th : key);
           const labelAr = (key === 'Dhuhr' && isFriday) ? 'الجمعة' : (def ? def.ar : '');
           triggerAdhanAlert(labelTh, labelAr, adhanTime);
+          break;
+        }
+// ตรวจสอบเวลาอิกอมะฮ์ (Iqamah)
+        const isFriday = now.getDay() === 5;
+        const iqamahTime = (key === 'Dhuhr' && isFriday)
+          ? config.jumuahIqamah
+          : addMinutes(adhanTime, config.iqamah[key]);
+        const iqamahSlotId = `${todayKey}-iqamah-${key}`;
+        if (currentHHMM === iqamahTime && now.getSeconds() === 0 && lastIqamahAlertedSlot !== iqamahSlotId) {
+          lastIqamahAlertedSlot = iqamahSlotId;
+          const def = PRAYER_DEFS.find(p => p.key === key);
+          const labelTh = (key === 'Dhuhr' && isFriday) ? 'ญุมุอะฮ์' : (def ? def.th : key);
+          triggerIqamahAlert(labelTh, iqamahTime);
           break;
         }
       }
