@@ -53,6 +53,10 @@
     #donation-banner.qr-collapsed { padding-top: 0.4rem; padding-bottom: 0.4rem; }
     .qr-collapsed .qr-box, .qr-collapsed .qr-extra { display: none; }
     .qr-collapsed #btn-toggle-qr { position: static; }
+    /* เต็มจอ: ขยายสไลด์ให้พอดีกรอบ ไม่ตัดขอบ ไม่ยืดภาพ */
+    :root:fullscreen #poster-img { object-fit: contain; }
+    :root:-webkit-full-screen #poster-img { object-fit: contain; }
+    @media (display-mode: fullscreen) { #poster-img { object-fit: contain; } }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full overflow-x-hidden select-none flex flex-col items-center justify-start lg:justify-center p-2 lg:p-3">
