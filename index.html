@@ -482,6 +482,13 @@
           </div>
         </div>
 
+        <!-- ระยะเวลาสไลด์ -->
+        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-2">
+          <label for="cfg-slide-seconds" class="block font-semibold text-emerald-300">⏱️ เวลาแสดงแต่ละสไลด์ (วินาที)</label>
+          <input id="cfg-slide-seconds" type="number" min="3" max="300" step="1" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2" />
+          <p class="text-xs text-slate-400">ตั้งได้ 3–300 วินาที (ค่าเริ่มต้น 9)</p>
+        </div>
+
         <!-- 5. Ticker & Preview/Demo Time -->
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-3">
           <h3 class="font-semibold text-emerald-300">📢 แถบข้อความวิ่ง &amp; ทดสอบจำลองเวลา (Preview/Demo)</h3>
@@ -597,6 +604,7 @@
       qrUrl: '',
       ticker: 'ท่านนบี ﷺ ได้อธิบายความสำคัญของหัวใจไว้อย่างชัดเจนในหะดีษที่ว่า “แท้จริงในร่างกายมีชิ้นเนื้อก้อนหนึ่ง หากมันดี ร่างกายทั้งหมดก็จะดีตามไปด้วย” • ขออัลลอฮ์ทรงตอบรับการละหมาดและคุณงามความดีของทุกท่าน',
       tickerSpeed: 55,
+      slideSeconds: 9,
       demoTime: ''
     };
 
@@ -612,6 +620,7 @@
     let timings = null;
     let slideIndex = 0;
     let slideTimer = null;
+    let slideTimerKey = '';
     let hudVisible = true;
     let soundEnabled = false;
     let audioCtx = null;
@@ -845,6 +854,12 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
       }
     }
 
+    function clampSlideSeconds(val) {
+      const num = parseInt(val, 10);
+      if (Number.isNaN(num)) return 9;
+      return Math.max(3, Math.min(300, num));
+    }
+
     function parseHHMM(str) {
       if (!str || typeof str !== 'string') return null;
       const match = str.trim().match(/^(\d{1,2}):(\d{2})/);
@@ -953,16 +968,22 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
       dots.querySelectorAll('.slide-dot').forEach(btn => {
         btn.addEventListener('click', () => {
           slideIndex = Number(btn.dataset.slide);
+          slideTimerKey = '';
           renderSlides();
         });
       });
 
+      // เริ่มจับเวลาใหม่เฉพาะเมื่อจำเป็น เพื่อไม่ให้การโหลดค่าทุก 1 นาทีรีเซ็ตเวลาสไลด์
+      const seconds = clampSlideSeconds(config.slideSeconds);
+      const key = `${seconds}|${list.length}`;
+      if (key === slideTimerKey) return;
+      slideTimerKey = key;
       clearInterval(slideTimer);
       if (list.length > 1) {
         slideTimer = setInterval(() => {
           slideIndex = (slideIndex + 1) % list.length;
           renderSlides();
-        }, 9000);
+        }, seconds * 1000);
       }
     }
 
@@ -1199,6 +1220,7 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
         document.getElementById('cfg-ticker').value = config.ticker || '';
         const speedVal = clampTickerSpeed(config.tickerSpeed);
         document.getElementById('cfg-ticker-speed').value = speedVal;
+        document.getElementById('cfg-slide-seconds').value = clampSlideSeconds(config.slideSeconds);
         updateTickerSpeedPreview(speedVal);
 
         selectCity(config.lat, config.lng, config.cityLabel);
@@ -1497,6 +1519,8 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
         config.qrUrl = document.getElementById('cfg-qr-url').value.trim();
         config.ticker = document.getElementById('cfg-ticker').value.trim() || DEFAULT_CONFIG.ticker;
         config.tickerSpeed = clampTickerSpeed(document.getElementById('cfg-ticker-speed').value);
+
+        config.slideSeconds = clampSlideSeconds(document.getElementById('cfg-slide-seconds').value);
 
         const savedServer = await saveConfig();
         if (!savedServer) return; // เปิดหน้าตั้งค่าค้างไว้
