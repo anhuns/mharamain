@@ -535,6 +535,8 @@
 
   <!-- Adhan Audio (วางไฟล์ adhan.mp3 ไว้โฟลเดอร์เดียวกับไฟล์นี้ หรือใช้เสียงติ๊งต่องสำรองอัตโนมัติ) -->
   <audio id="adhan-audio" src="adhan.mp3" preload="auto"></audio>
+  <!-- เสียงอิกอมะฮ์: วางไฟล์ iqamah.mp3 ไว้โฟลเดอร์เดียวกัน -->
+  <audio id="iqamah-audio" src="iqamah.mp3" preload="auto"></audio>
 
   <script>
     const STORAGE_KEY = 'mosque_tv_config_v1';
@@ -664,7 +666,10 @@
     function triggerIqamahAlert(prayerLabel, iqamahTime = '') {
       showToast(`⏱️ ถึงเวลาอิกอมะฮ์ ${prayerLabel} (${iqamahTime} น.)`);
       if (!soundEnabled) return;
-      playIqamahBeep();
+      document.getElementById('adhan-audio').pause();
+      const audioEl = document.getElementById('iqamah-audio');
+      audioEl.currentTime = 0;
+      audioEl.play().catch(() => playIqamahBeep());
     }
 function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay = false) {
       showToast(`🕌 เข้าเวลาละหมาด ${prayerLabel} แล้ว`);
@@ -1268,10 +1273,14 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
         document.getElementById('sound-label').textContent = soundEnabled ? 'เปิดเสียง' : 'ปิดเสียง';
         if (soundEnabled) {
           playChimeSound();
+          const iq = document.getElementById('iqamah-audio');
+          iq.muted = true;
+          iq.play().then(() => { iq.pause(); iq.currentTime = 0; }).catch(() => {}).finally(() => { iq.muted = false; });
           showToast('เปิดเสียงเตือนเข้าเวลาอาซานแล้ว');
         } else {
           const audioEl = document.getElementById('adhan-audio');
           if (audioEl) audioEl.pause();
+          document.getElementById('iqamah-audio').pause();
           showToast('ปิดเสียงเตือนแล้ว', 'warn');
         }
       });
@@ -1287,6 +1296,7 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
           }
           const audioEl = document.getElementById('adhan-audio');
           if (audioEl) audioEl.pause();
+          document.getElementById('iqamah-audio').pause();
         });
       }
 
