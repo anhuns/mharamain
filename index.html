@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jadwal Solat M.Haramain (by Anhuns)</title>
+  <title>Jadwal Solat M.Haramain (TV &amp; Mobile Display)</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -57,6 +57,22 @@
     :root:fullscreen #poster-img { object-fit: contain; }
     :root:-webkit-full-screen #poster-img { object-fit: contain; }
     @media (display-mode: fullscreen) { #poster-img { object-fit: contain; } }
+    /* ย่อส่วนนาฬิกา: เหลือเวลาปัจจุบันและเวลานับถอยหลัง */
+    .clock-collapsed #clock-panel > :not(#btn-toggle-clock):not(.clock-main):not(.countdown-box),
+    .clock-collapsed .clock-main > :not(:first-child),
+    .clock-collapsed #analog-clock { display: none; }
+    .clock-collapsed #clock-panel { padding: 0.6rem; }
+    .clock-collapsed .clock-main > div > div { text-align: center; }
+    .clock-collapsed #digital-clock { font-size: clamp(1.6rem, 2.6vw, 2.75rem); }
+    .clock-collapsed #digital-clock span { font-size: 0.55em; }
+    .clock-collapsed .countdown-box { padding-left: 0.4rem; padding-right: 0.4rem; }
+    .clock-collapsed #countdown-display { font-size: clamp(1.2rem, 1.8vw, 2rem); }
+    .clock-collapsed #countdown-display span { font-size: 0.6em; }
+    .clock-collapsed .countdown-box > div:last-child { flex-wrap: wrap; row-gap: 0; }
+    @media (min-width: 1024px) {
+      .clock-collapsed #slide-col { grid-column: span 9 / span 9; }
+      .clock-collapsed #clock-panel { grid-column: span 3 / span 3; justify-content: center; }
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full overflow-x-hidden select-none flex flex-col items-center justify-start lg:justify-center p-2 lg:p-3">
@@ -116,7 +132,7 @@
     <section class="lg:flex-1 lg:min-h-0 grid grid-cols-12 gap-3 lg:gap-4 p-3 lg:p-4 pb-2">
 
       <!-- LEFT COLUMN (7 cols): Poster Slideshow + Donation/Account Banner -->
-      <div class="col-span-12 lg:col-span-7 flex flex-col gap-2.5 min-h-0">
+      <div id="slide-col" class="col-span-12 lg:col-span-7 flex flex-col gap-2.5 min-h-0">
 
         <!-- Poster / Slide Area -->
         <div class="relative aspect-video lg:aspect-auto lg:flex-1 lg:min-h-0 rounded-2xl overflow-hidden border border-emerald-500/25 bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 shadow-inner group">
@@ -159,7 +175,9 @@
       </div>
 
       <!-- RIGHT COLUMN (5 cols): Mosque Identity, Dates, Clock, Countdown, Jumuah -->
-      <div class="col-span-12 lg:col-span-5 flex flex-col justify-between gap-2.5 min-h-0 rounded-2xl border border-slate-700/80 bg-gradient-to-b from-slate-900/95 via-slate-900 to-emerald-950/40 p-3.5 lg:p-4 shadow-xl">
+      <div id="clock-panel" class="col-span-12 lg:col-span-5 flex flex-col justify-between gap-2.5 min-h-0 rounded-2xl border border-slate-700/80 bg-gradient-to-b from-slate-900/95 via-slate-900 to-emerald-950/40 p-3.5 lg:p-4 shadow-xl">
+
+        <button id="btn-toggle-clock" type="button" aria-expanded="true" class="self-end shrink-0 rounded-xl bg-slate-950/80 hover:bg-emerald-600 border border-emerald-400/50 px-3 py-1 text-xs font-semibold text-white cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300">▶ ย่อนาฬิกา</button>
 
         <!-- Mosque Header + Sunrise -->
         <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
@@ -184,7 +202,7 @@
         </div>
 
         <!-- Dates + Analog SVG Clock + Digital Clock -->
-        <div class="flex flex-col gap-2.5">
+        <div class="clock-main flex flex-col gap-2.5">
           <div class="rounded-2xl bg-gradient-to-r from-slate-950/90 via-emerald-950/50 to-slate-950/90 border border-emerald-400/50 px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-[0_0_28px_rgba(16,185,129,0.18)]">
             <svg id="analog-clock" viewBox="0 0 100 100" class="w-16 h-16 lg:w-20 lg:h-20 shrink-0 drop-shadow-md">
               <circle cx="50" cy="50" r="46" fill="#0f172a" stroke="#10b981" stroke-width="3" />
@@ -214,7 +232,7 @@
         </div>
 
         <!-- Countdown to Next Prayer -->
-        <div class="rounded-2xl bg-gradient-to-br from-emerald-600/25 via-teal-700/20 to-slate-900 border border-emerald-400/40 px-4 py-2.5 text-center">
+        <div class="countdown-box rounded-2xl bg-gradient-to-br from-emerald-600/25 via-teal-700/20 to-slate-900 border border-emerald-400/40 px-4 py-2.5 text-center">
           <div class="flex items-center justify-center gap-2 text-xs lg:text-sm text-emerald-200 font-medium">
             <span>เวลาถัดไป</span>
             <span class="px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-white font-bold" id="next-prayer-label">--</span>
@@ -1365,6 +1383,21 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
         const collapsed = !qrBanner.classList.contains('qr-collapsed');
         setQrCollapsed(collapsed);
         try { localStorage.setItem('qrCollapsed', collapsed ? '1' : '0'); } catch (e) {}
+      });
+
+      // ย่อ/เปิดส่วนนาฬิกา และจำค่าไว้ในเครื่อง
+      const clockSection = document.getElementById('clock-panel').parentElement;
+      const clockToggle = document.getElementById('btn-toggle-clock');
+      const setClockCollapsed = (collapsed) => {
+        clockSection.classList.toggle('clock-collapsed', collapsed);
+        clockToggle.textContent = collapsed ? '◀ เปิดนาฬิกา' : '▶ ย่อนาฬิกา';
+        clockToggle.setAttribute('aria-expanded', String(!collapsed));
+      };
+      try { setClockCollapsed(localStorage.getItem('clockCollapsed') === '1'); } catch (e) {}
+      clockToggle.addEventListener('click', () => {
+        const collapsed = !clockSection.classList.contains('clock-collapsed');
+        setClockCollapsed(collapsed);
+        try { localStorage.setItem('clockCollapsed', collapsed ? '1' : '0'); } catch (e) {}
       });
 
       document.getElementById('btn-prev-slide').addEventListener('click', () => {
