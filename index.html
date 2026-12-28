@@ -302,10 +302,17 @@
   <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
     <div class="w-full max-w-xs rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl space-y-4">
       <h3 class="text-base font-bold text-white text-center">🔒 เข้าสู่ระบบแอดมิน</h3>
+      <div id="login-email-fields" class="space-y-4">
       <input id="admin-email" type="email" autocomplete="username" placeholder="อีเมลแอดมิน"
         class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-white outline-none focus:border-emerald-500" />
       <input id="pin-input" type="password" autocomplete="current-password" placeholder="รหัสผ่าน"
         class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-white outline-none focus:border-emerald-500" />
+        <input id="admin-new-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="ตั้ง PIN 4 หลักสำหรับเครื่องนี้" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-white outline-none focus:border-emerald-500" />
+      </div>
+      <div id="login-pin-fields" class="hidden space-y-2">
+        <input id="admin-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="รหัส PIN 4 หลัก" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-white outline-none focus:border-emerald-500" />
+        <button id="btn-forget-device" type="button" class="w-full text-xs text-slate-400 underline cursor-pointer">ลืม PIN / ออกจากระบบเครื่องนี้</button>
+      </div>
       <div class="flex gap-2">
         <button id="btn-pin-cancel" type="button" class="flex-1 rounded-xl bg-slate-800 hover:bg-slate-700 py-2 text-sm text-slate-200 cursor-pointer">ยกเลิก</button>
         <button id="btn-pin-submit" type="button" class="flex-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 py-2 text-sm font-bold text-slate-950 cursor-pointer">ตกลง</button>
@@ -1256,11 +1263,32 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
     function openSettings() {
       if (!checkIsAdmin()) return;
       const pinModal = document.getElementById('pin-modal');
-      const pinInput = document.getElementById('pin-input');
-      pinInput.value = '';
       pinModal.classList.remove('hidden');
       pinModal.classList.add('flex');
-      setTimeout(() => pinInput.focus(), 100);
+      showLoginMode();
+    }
+
+    // จำการล็อกอินของเครื่องนี้ (refresh token + PIN)
+    const DEVICE_LOGIN_KEY = 'mosqueAdminDevice';
+
+    function getDeviceLogin() {
+      try { return JSON.parse(localStorage.getItem(DEVICE_LOGIN_KEY)); } catch (e) { return null; }
+    }
+
+    function setDeviceLogin(data) {
+      try {
+        if (data) localStorage.setItem(DEVICE_LOGIN_KEY, JSON.stringify(data));
+        else localStorage.removeItem(DEVICE_LOGIN_KEY);
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function showLoginMode() {
+      const saved = !!getDeviceLogin();
+      document.getElementById('login-email-fields').classList.toggle('hidden', saved);
+      document.getElementById('login-pin-fields').classList.toggle('hidden', !saved);
+      ['pin-input', 'admin-new-pin', 'admin-pin'].forEach(id => { document.getElementById(id).value = ''; });
+      setTimeout(() => document.getElementById(saved ? 'admin-pin' : 'admin-email').focus(), 100);
     }
 
     function selectCity(lat, lng, label) {
@@ -1339,12 +1367,24 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
       // PIN Modal Events
       const pinModal = document.getElementById('pin-modal');
       const pinInput = document.getElementById('pin-input');
+      let loginBusy = false;
 
-      const verifyPin = async () => {
+      const closeLogin = () => {
+        pinModal.classList.add('hidden');
+        pinModal.classList.remove('flex');
+      };
+
+      // ครั้งแรก: อีเมล + รหัสผ่าน แล้วตั้ง PIN
+      const loginWithEmail = async () => {
         const email = document.getElementById('admin-email').value.trim();
         const password = pinInput.value;
+        const newPin = document.getElementById('admin-new-pin').value.trim();
         if (!email || !password) {
           showToast('กรุณาใส่อีเมลและรหัสผ่าน', 'warn');
+          return;
+        }
+        if (!/^\d{4}$/.test(newPin)) {
+          showToast('กรุณาตั้ง PIN เป็นตัวเลข 4 หลัก', 'warn');
           return;
         }
         try {
@@ -1356,9 +1396,11 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
           const data = await res.json();
           if (!res.ok) throw new Error(data.error?.message || res.status);
           idToken = data.idToken;
+          if (!setDeviceLogin({ refreshToken: data.refreshToken, pin: newPin, fails: 0 })) {
+            showToast('เบราว์เซอร์นี้จำการล็อกอินไม่ได้', 'warn');
+          }
           pinInput.value = '';
-          pinModal.classList.add('hidden');
-          pinModal.classList.remove('flex');
+          closeLogin();
           showSettingsModal();
         } catch (err) {
           console.warn('Login failed:', err);
@@ -1368,14 +1410,72 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
         }
       };
 
+      // ครั้งต่อไป: PIN แล้วขอ token ใหม่จาก Firebase
+      const loginWithPin = async (saved) => {
+        const field = document.getElementById('admin-pin');
+        if (field.value.trim() !== saved.pin) {
+          saved.fails = (saved.fails || 0) + 1;
+          if (saved.fails >= 5) {
+            setDeviceLogin(null);
+            showLoginMode();
+            showToast('ใส่ PIN ผิด 5 ครั้ง กรุณาล็อกอินด้วยอีเมลใหม่', 'warn');
+          } else {
+            setDeviceLogin(saved);
+            showToast('รหัส PIN ไม่ถูกต้อง', 'warn');
+            field.value = '';
+            field.focus();
+          }
+          return;
+        }
+        try {
+          const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`, {
+            method: 'POST',
+            body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: saved.refreshToken })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            if (res.status === 400) {
+              setDeviceLogin(null);
+              showLoginMode();
+              showToast('การล็อกอินหมดอายุ กรุณาใช้อีเมลอีกครั้ง', 'warn');
+              return;
+            }
+            throw new Error(res.status);
+          }
+          idToken = data.id_token;
+          setDeviceLogin({ refreshToken: data.refresh_token, pin: saved.pin, fails: 0 });
+          field.value = '';
+          closeLogin();
+          showSettingsModal();
+        } catch (err) {
+          console.warn('Token refresh failed:', err);
+          showToast('เชื่อมต่อ Firebase ไม่ได้ ลองใหม่อีกครั้ง', 'warn');
+        }
+      };
+
+      const verifyPin = async () => {
+        if (loginBusy) return;
+        loginBusy = true;
+        const saved = getDeviceLogin();
+        try {
+          if (saved) await loginWithPin(saved);
+          else await loginWithEmail();
+        } finally {
+          loginBusy = false;
+        }
+      };
 
       document.getElementById('btn-pin-submit').addEventListener('click', verifyPin);
-      document.getElementById('btn-pin-cancel').addEventListener('click', () => {
-        pinModal.classList.add('hidden');
-        pinModal.classList.remove('flex');
+      document.getElementById('btn-pin-cancel').addEventListener('click', closeLogin);
+      document.getElementById('btn-forget-device').addEventListener('click', () => {
+        setDeviceLogin(null);
+        idToken = '';
+        showLoginMode();
       });
-      pinInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') verifyPin();
+      ['pin-input', 'admin-new-pin', 'admin-pin'].forEach(id => {
+        document.getElementById(id).addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') verifyPin();
+        });
       });
 
       document.getElementById('btn-toggle-sound').addEventListener('click', () => {
