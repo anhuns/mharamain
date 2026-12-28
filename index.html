@@ -73,6 +73,13 @@
       .clock-collapsed #slide-col { grid-column: span 9 / span 9; }
       .clock-collapsed #clock-panel { grid-column: span 3 / span 3; justify-content: center; }
     }
+    /* ขยายเวลาปัจจุบันให้พอดีกับความกว้างกรอบ */
+    @supports (font-size: 1cqw) {
+      .clock-time-box { container-type: inline-size; }
+      #clock-panel .clock-time-box #digital-clock { font-size: min(21cqw, 14vh); white-space: nowrap; }
+      #clock-panel .clock-time-box #digital-clock span { font-size: 0.5em; margin-left: 0; }
+    }
+    .clock-collapsed .clock-main > div:first-child { padding-left: 0.4rem; padding-right: 0.4rem; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full overflow-x-hidden select-none flex flex-col items-center justify-start lg:justify-center p-2 lg:p-3">
@@ -212,7 +219,7 @@
               <line id="second-hand" x1="50" y1="56" x2="50" y2="13" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" />
               <circle cx="50" cy="50" r="3.8" fill="#10b981" />
             </svg>
-            <div class="flex-1 text-right min-w-0">
+            <div class="clock-time-box flex-1 text-right min-w-0">
               <div class="text-[11px] lg:text-xs uppercase tracking-widest text-emerald-300 font-semibold mb-0.5">เวลาปัจจุบัน</div>
               <div id="digital-clock" class="text-4xl sm:text-5xl xl:text-7xl font-extrabold font-mono text-white tracking-wider leading-none drop-shadow-[0_0_18px_rgba(52,211,153,0.45)]">--:--<span class="text-2xl sm:text-3xl xl:text-4xl text-emerald-300 font-bold ml-1">:00</span></div>
             </div>
