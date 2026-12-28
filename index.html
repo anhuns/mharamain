@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jadwal Solat M.Haramain (TV &amp; Mobile Display)</title>
+  <title>Jadwal Solat M.Haramain (by Anhuns)</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -58,7 +58,7 @@
     :root:-webkit-full-screen #poster-img { object-fit: contain; }
     @media (display-mode: fullscreen) { #poster-img { object-fit: contain; } }
     /* ย่อส่วนนาฬิกา: เหลือเวลาปัจจุบันและเวลานับถอยหลัง */
-    .clock-collapsed #clock-panel > :not(#btn-toggle-clock):not(.clock-main):not(.countdown-box),
+    .clock-collapsed #clock-panel > :not(#btn-toggle-clock):not(.clock-main):not(.countdown-box):not(#event-box),
     .clock-collapsed .clock-main > :not(:first-child),
     .clock-collapsed #analog-clock { display: none; }
     .clock-collapsed #clock-panel { padding: 0.6rem; }
@@ -80,6 +80,8 @@
       #clock-panel .clock-time-box #digital-clock span { font-size: 0.5em; margin-left: 0; }
     }
     .clock-collapsed .clock-main > div:first-child { padding-left: 0.4rem; padding-right: 0.4rem; }
+    #event-box { display: none; }
+    .clock-collapsed #event-box.has-event { display: block; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full overflow-x-hidden select-none flex flex-col items-center justify-start lg:justify-center p-2 lg:p-3">
@@ -252,6 +254,14 @@
             <span>•</span>
             <span>อิกอมะฮ์ <strong id="next-iqamah-time" class="text-amber-300">--:--</strong></span>
           </div>
+        </div>
+
+        <!-- นับถอยหลังกิจกรรม (แสดงตอนย่อนาฬิกา) -->
+        <div id="event-box" class="rounded-2xl border border-amber-400/40 bg-amber-500/10 px-2 py-3 text-center">
+          <div id="event-prefix" class="text-sm lg:text-base text-amber-200 font-medium">อีก</div>
+          <div id="event-days" class="font-mono font-extrabold text-amber-300 leading-none my-1" style="font-size:clamp(2.5rem,5vw,5rem)">0</div>
+          <div id="event-unit" class="text-sm lg:text-base text-amber-200 font-medium">วัน</div>
+          <div id="event-title" class="text-base lg:text-xl font-bold text-white break-words mt-1"></div>
         </div>
 
         <!-- Jumuah Schedule Box -->
@@ -514,6 +524,20 @@
           <p class="text-xs text-slate-400">ตั้งได้ 3–300 วินาที (ค่าเริ่มต้น 9)</p>
         </div>
 
+        <!-- ตั้งค่านับถอยหลังกิจกรรม -->
+        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-2">
+          <h3 class="font-semibold text-emerald-300">📅 นับถอยหลังกิจกรรม</h3>
+          <label for="cfg-event-days" class="block text-xs text-slate-400">อีกกี่วัน</label>
+          <div class="flex gap-2">
+            <button type="button" data-event-step="-1" aria-label="ลด 1 วัน" class="shrink-0 w-12 rounded-xl bg-slate-800 hover:bg-emerald-600 border border-slate-700 text-xl font-bold cursor-pointer">−</button>
+            <input id="cfg-event-days" type="number" min="0" max="999" step="1" placeholder="เช่น 30" class="flex-1 min-w-0 text-center rounded-xl bg-slate-800 border border-slate-700 px-3 py-2" />
+            <button type="button" data-event-step="1" aria-label="เพิ่ม 1 วัน" class="shrink-0 w-12 rounded-xl bg-slate-800 hover:bg-emerald-600 border border-slate-700 text-xl font-bold cursor-pointer">+</button>
+          </div>
+          <label for="cfg-event-title" class="block text-xs text-slate-400">ข้อความกิจกรรม</label>
+          <input id="cfg-event-title" type="text" maxlength="80" placeholder="เช่น จะเข้าเดือนรอมฎอน" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2" />
+          <p class="text-xs text-slate-400">แสดงเมื่อย่อส่วนนาฬิกา เว้นช่องใดว่างไว้เพื่อไม่แสดง</p>
+        </div>
+
         <!-- 5. Ticker & Preview/Demo Time -->
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-3">
           <h3 class="font-semibold text-emerald-300">📢 แถบข้อความวิ่ง &amp; ทดสอบจำลองเวลา (Preview/Demo)</h3>
@@ -630,6 +654,8 @@
       ticker: 'ท่านนบี ﷺ ได้อธิบายความสำคัญของหัวใจไว้อย่างชัดเจนในหะดีษที่ว่า “แท้จริงในร่างกายมีชิ้นเนื้อก้อนหนึ่ง หากมันดี ร่างกายทั้งหมดก็จะดีตามไปด้วย” • ขออัลลอฮ์ทรงตอบรับการละหมาดและคุณงามความดีของทุกท่าน',
       tickerSpeed: 55,
       slideSeconds: 9,
+      eventTitle: '',
+      eventDate: '',
       demoTime: ''
     };
 
@@ -885,6 +911,36 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
       return Math.max(3, Math.min(300, num));
     }
 
+    // จำนวนวันที่เหลือจนถึงวันกิจกรรม (null = ยังไม่ได้ตั้ง)
+    function daysUntilEvent() {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(config.eventDate || '');
+      if (!m) return null;
+      const now = new Date();
+      return Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    }
+
+    function eventDateFromDays(val) {
+      const n = parseInt(val, 10);
+      if (Number.isNaN(n) || n < 0) return '';
+      const d = new Date();
+      d.setDate(d.getDate() + Math.min(n, 999));
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function renderEventCountdown() {
+      const box = document.getElementById('event-box');
+      const days = daysUntilEvent();
+      const title = (config.eventTitle || '').trim();
+      const show = days !== null && days >= 0 && title !== '';
+      box.classList.toggle('has-event', show);
+      if (!show) return;
+      const today = days === 0;
+      document.getElementById('event-prefix').textContent = today ? '' : 'อีก';
+      document.getElementById('event-days').textContent = today ? 'วันนี้' : days;
+      document.getElementById('event-unit').textContent = today ? '' : 'วัน';
+      document.getElementById('event-title').textContent = title;
+    }
+
     function parseHHMM(str) {
       if (!str || typeof str !== 'string') return null;
       const match = str.trim().match(/^(\d{1,2}):(\d{2})/);
@@ -1137,6 +1193,7 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
     }
 
     function updateClocksAndCountdown() {
+      renderEventCountdown();
       const now = getEffectiveNow();
       const h = now.getHours();
       const m = now.getMinutes();
@@ -1246,6 +1303,9 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
         const speedVal = clampTickerSpeed(config.tickerSpeed);
         document.getElementById('cfg-ticker-speed').value = speedVal;
         document.getElementById('cfg-slide-seconds').value = clampSlideSeconds(config.slideSeconds);
+        const daysLeft = daysUntilEvent();
+        document.getElementById('cfg-event-days').value = daysLeft !== null && daysLeft >= 0 ? daysLeft : '';
+        document.getElementById('cfg-event-title').value = config.eventTitle || '';
         updateTickerSpeedPreview(speedVal);
 
         selectCity(config.lat, config.lng, config.cityLabel);
@@ -1407,6 +1467,15 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
         try { localStorage.setItem('clockCollapsed', collapsed ? '1' : '0'); } catch (e) {}
       });
 
+      // ปุ่มเพิ่ม/ลดจำนวนวันของกิจกรรม
+      document.querySelectorAll('[data-event-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById('cfg-event-days');
+          const next = (parseInt(input.value, 10) || 0) + Number(btn.dataset.eventStep);
+          input.value = Math.max(0, Math.min(999, next));
+        });
+      });
+
       document.getElementById('btn-prev-slide').addEventListener('click', () => {
         slideIndex = (slideIndex - 1 + config.posters.length) % config.posters.length;
         renderSlides();
@@ -1561,6 +1630,9 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
         config.tickerSpeed = clampTickerSpeed(document.getElementById('cfg-ticker-speed').value);
 
         config.slideSeconds = clampSlideSeconds(document.getElementById('cfg-slide-seconds').value);
+
+        config.eventDate = eventDateFromDays(document.getElementById('cfg-event-days').value);
+        config.eventTitle = document.getElementById('cfg-event-title').value.trim();
 
         const savedServer = await saveConfig();
         if (!savedServer) return; // เปิดหน้าตั้งค่าค้างไว้
