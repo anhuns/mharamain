@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jadwal Solat M.Haramain (by Anhuns)</title>
+  <title>Jadwal Solat M.Haramain (TV &amp; Mobile Display)</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -82,6 +82,8 @@
     .clock-collapsed .clock-main > div:first-child { padding-left: 0.4rem; padding-right: 0.4rem; }
     #event-box { display: none; }
     .clock-collapsed #event-box.has-event { display: block; }
+    #event-days.is-blinking { animation: event-blink 1.2s steps(1, end) infinite; }
+    @keyframes event-blink { 50% { opacity: 0.15; } }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full overflow-x-hidden select-none flex flex-col items-center justify-start lg:justify-center p-2 lg:p-3">
@@ -542,6 +544,10 @@
           </div>
           <label for="cfg-event-title" class="block text-xs text-slate-400">ข้อความกิจกรรม</label>
           <input id="cfg-event-title" type="text" maxlength="80" placeholder="เช่น จะเข้าเดือนรอมฎอน" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2" />
+          <label class="flex items-center gap-2 py-1 cursor-pointer">
+            <input id="cfg-event-blink" type="checkbox" class="w-5 h-5 accent-emerald-500" />
+            <span>ให้เลขวันกระพริบ</span>
+          </label>
           <p class="text-xs text-slate-400">แสดงเมื่อย่อส่วนนาฬิกา เว้นช่องใดว่างไว้เพื่อไม่แสดง</p>
         </div>
 
@@ -663,6 +669,7 @@
       slideSeconds: 9,
       eventTitle: '',
       eventDate: '',
+      eventBlink: false,
       demoTime: ''
     };
 
@@ -940,6 +947,7 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
       const title = (config.eventTitle || '').trim();
       const show = days !== null && days >= 0 && title !== '';
       box.classList.toggle('has-event', show);
+      document.getElementById('event-days').classList.toggle('is-blinking', !!config.eventBlink);
       if (!show) return;
       const today = days === 0;
       document.getElementById('event-prefix').textContent = today ? '' : 'อีก';
@@ -1334,6 +1342,7 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
         const daysLeft = daysUntilEvent();
         document.getElementById('cfg-event-days').value = daysLeft !== null && daysLeft >= 0 ? daysLeft : '';
         document.getElementById('cfg-event-title').value = config.eventTitle || '';
+        document.getElementById('cfg-event-blink').checked = !!config.eventBlink;
         updateTickerSpeedPreview(speedVal);
 
         selectCity(config.lat, config.lng, config.cityLabel);
@@ -1545,7 +1554,9 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
         qrToggle.textContent = collapsed ? '▲ เปิด QR' : '▼ ย่อ QR';
         qrToggle.setAttribute('aria-expanded', String(!collapsed));
       };
-      try { setQrCollapsed(localStorage.getItem('qrCollapsed') === '1'); } catch (e) {}
+      let qrStart = true;
+      try { qrStart = localStorage.getItem('qrCollapsed') !== '0'; } catch (e) {}
+      setQrCollapsed(qrStart);
       qrToggle.addEventListener('click', () => {
         const collapsed = !qrBanner.classList.contains('qr-collapsed');
         setQrCollapsed(collapsed);
@@ -1560,7 +1571,9 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
         clockToggle.textContent = collapsed ? '◀ เปิดนาฬิกา' : '▶ ย่อนาฬิกา';
         clockToggle.setAttribute('aria-expanded', String(!collapsed));
       };
-      try { setClockCollapsed(localStorage.getItem('clockCollapsed') === '1'); } catch (e) {}
+      let clockStart = true;
+      try { clockStart = localStorage.getItem('clockCollapsed') !== '0'; } catch (e) {}
+      setClockCollapsed(clockStart);
       clockToggle.addEventListener('click', () => {
         const collapsed = !clockSection.classList.contains('clock-collapsed');
         setClockCollapsed(collapsed);
@@ -1733,6 +1746,7 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
 
         config.eventDate = eventDateFromDays(document.getElementById('cfg-event-days').value);
         config.eventTitle = document.getElementById('cfg-event-title').value.trim();
+        config.eventBlink = document.getElementById('cfg-event-blink').checked;
 
         const savedServer = await saveConfig();
         if (!savedServer) return; // เปิดหน้าตั้งค่าค้างไว้
