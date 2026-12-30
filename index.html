@@ -84,6 +84,10 @@
     .clock-collapsed #event-box.has-event { display: block; }
     #event-days.is-blinking { animation: event-blink 1.2s steps(1, end) infinite; }
     @keyframes event-blink { 50% { opacity: 0.15; } }
+    #slide-viewer { position: fixed; inset: 0; z-index: 9999; background: #000; display: none; }
+    #slide-viewer.is-open { display: block; }
+    #slide-viewer img { width: 100%; height: 100%; object-fit: contain; }
+    #btn-close-slide { position: absolute; top: 0.75rem; right: 0.75rem; padding: 0.4rem 0.9rem; border-radius: 0.75rem; background: rgba(0,0,0,0.6); color: #fff; border: 1px solid rgba(255,255,255,0.4); cursor: pointer; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full overflow-x-hidden select-none flex flex-col items-center justify-start lg:justify-center p-2 lg:p-3">
@@ -124,6 +128,7 @@
         <span>⚙️</span>
         <span>ตั้งค่า</span>
       </button>
+      <button id="btn-show-slide" type="button" class="flex items-center gap-1 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-400/60 px-2.5 py-1.5 text-xs font-semibold cursor-pointer">🖼️ Show Slide</button>
       <button id="btn-fullscreen" type="button" class="flex items-center gap-1 rounded-xl bg-slate-950/80 hover:bg-slate-800 text-slate-200 border border-slate-700/80 px-2.5 py-1.5 text-xs font-medium backdrop-blur-md transition cursor-pointer shadow-lg" title="เต็มจอ (Fullscreen)">
         <span>⛶</span>
         <span class="hidden sm:inline">เต็มจอ</span>
@@ -610,6 +615,11 @@
   <audio id="adhan-audio" src="adhan.mp3" preload="auto"></audio>
   <!-- เสียงอิกอมะฮ์: วางไฟล์ iqamah.mp3 ไว้โฟลเดอร์เดียวกัน -->
   <audio id="iqamah-audio" src="iqamah.mp3" preload="auto"></audio>
+
+  <div id="slide-viewer" role="dialog" aria-modal="true" aria-label="สไลด์เต็มหน้าจอ">
+    <img id="slide-viewer-img" alt="สไลด์เต็มหน้าจอ" />
+    <button id="btn-close-slide" type="button">✕ ปิด</button>
+  </div>
 
   <script>
     const STORAGE_KEY = 'mosque_tv_config_v1';
@@ -1587,6 +1597,36 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
           const next = (parseInt(input.value, 10) || 0) + Number(btn.dataset.eventStep);
           input.value = Math.max(0, Math.min(999, next));
         });
+      });
+
+      // Show Slide: แสดงภาพสไลด์เต็มหน้าจอ และเปลี่ยนตามสไลด์อัตโนมัติ
+      const viewer = document.getElementById('slide-viewer');
+      const viewerImg = document.getElementById('slide-viewer-img');
+      const posterImg = document.getElementById('poster-img');
+      let viewerStartedFullscreen = false;
+      const syncViewer = () => { viewerImg.src = posterImg.src; };
+      new MutationObserver(syncViewer).observe(posterImg, { attributes: true, attributeFilter: ['src'] });
+      const closeViewer = () => {
+        viewer.classList.remove('is-open');
+        if (viewerStartedFullscreen && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        viewerStartedFullscreen = false;
+      };
+      document.getElementById('btn-show-slide').addEventListener('click', () => {
+        syncViewer();
+        viewer.classList.add('is-open');
+        document.getElementById('btn-close-slide').focus();
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen()
+            .then(() => { viewerStartedFullscreen = true; })
+            .catch(() => {});
+        }
+      });
+      viewer.addEventListener('click', closeViewer);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && viewer.classList.contains('is-open')) closeViewer();
+      });
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement && viewerStartedFullscreen) closeViewer();
       });
 
       document.getElementById('btn-prev-slide').addEventListener('click', () => {
