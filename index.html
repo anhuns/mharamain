@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jadwal Solat M.Haramain (by Anhuns)</title>
+  <title>Jadwal Solat M.Haramain (TV &amp; Mobile Display)</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -684,11 +684,11 @@
     };
 
     const PRAYER_DEFS = [
-      { key: 'Maghrib', th: 'มัฆริบ', ar: 'المغرب', icon: '🌇' },
-      { key: 'Isha',    th: 'อิชาอ์',  ar: 'العشاء', icon: '🌙' },
       { key: 'Fajr',    th: 'ซุบฮิ',  ar: 'الفجر',  icon: '🌅' },
       { key: 'Dhuhr',   th: 'ซุฮฺริ',  ar: 'الظهر',  icon: '☀️' },
-      { key: 'Asr',     th: 'อัศริ',  ar: 'العصر',  icon: '🌤️' }
+      { key: 'Asr',     th: 'อัศริ',  ar: 'العصر',  icon: '🌤️' },
+      { key: 'Maghrib', th: 'มัฆริบ', ar: 'المغرب', icon: '🌇' },
+      { key: 'Isha',    th: 'อิชาอ์',  ar: 'العشاء', icon: '🌙' }
     ];
 
     let config = loadConfig();
@@ -1246,7 +1246,7 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
       const dm = pad(Math.floor((diffMs % 3600000) / 60000));
       const ds = pad(Math.floor((diffMs % 60000) / 1000));
 
-      const def = PRAYER_DEFS.find(p => p.key === status.nextKey) || PRAYER_DEFS[2];
+      const def = PRAYER_DEFS.find(p => p.key === status.nextKey) || PRAYER_DEFS[0];
       const isFriday = now.getDay() === 5;
       const nextLabel = (def.key === 'Dhuhr' && isFriday) ? 'ญุมุอะฮ์' : def.th;
       const nextIqamah = (def.key === 'Dhuhr' && isFriday)
