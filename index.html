@@ -991,6 +991,10 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
 
     function getAdjustedTime(key) {
       if (!timings || !timings[key]) return '--:--';
+      // วันศุกร์: ใช้เวลาเริ่มคุตบะฮ์ที่ตั้งไว้ แทนเวลาอาซานซุฮ์ริ
+      if (key === 'Dhuhr' && getEffectiveNow().getDay() === 5 && parseHHMM(config.jumuahKhutbah)) {
+        return config.jumuahKhutbah;
+      }
       const raw = String(timings[key]).split(' ')[0];
       const offset = Number((config.adhanOffset && config.adhanOffset[key]) || 0);
       return addMinutes(raw, offset);
