@@ -3,14 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jadwal Solat M.Haramain (TV &amp; Mobile Display)</title>
+  <title>Jadwal Solat M.Haramain (by Anhuns)</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // โทนสีของหน้าเว็บ
+    const THEME_SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+    const THEMES = {
+      emerald: 'ecfdf5 d1fae5 a7f3d0 6ee7b7 34d399 10b981 059669 047857 065f46 064e3b 022c22',
+      blue: 'eff6ff dbeafe bfdbfe 93c5fd 60a5fa 3b82f6 2563eb 1d4ed8 1e40af 1e3a8a 172554',
+      cyan: 'ecfeff cffafe a5f3fc 67e8f9 22d3ee 06b6d4 0891b2 0e7490 155e75 164e63 083344',
+      violet: 'f5f3ff ede9fe ddd6fe c4b5fd a78bfa 8b5cf6 7c3aed 6d28d9 5b21b6 4c1d95 2e1065',
+      rose: 'fff1f2 ffe4e6 fecdd3 fda4af fb7185 f43f5e e11d48 be123c 9f1239 881337 4c0519'
+    };
+    function applyTheme(name) {
+      const colors = (THEMES[name] || THEMES.emerald).split(' ');
+      colors.forEach((hex, i) => {
+        const rgb = [0, 2, 4].map(p => parseInt(hex.slice(p, p + 2), 16)).join(' ');
+        document.documentElement.style.setProperty(`--ac-${THEME_SHADES[i]}`, rgb);
+      });
+    }
+    applyTheme('emerald');
+    const accentRamp = Object.fromEntries(THEME_SHADES.map(n => [n, `rgb(var(--ac-${n}) / <alpha-value>)`]));
+  </script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
+          colors: { emerald: accentRamp, teal: accentRamp },
           fontFamily: {
             sans: ['Prompt', 'Noto Sans Thai', 'sans-serif'],
             arabic: ['Zain', 'Noto Naskh Arabic', 'serif'],
@@ -40,8 +61,8 @@
       animation-play-state: paused;
     }
     @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35), 0 0 24px rgba(16, 185, 129, 0.18); }
-      50% { box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.45), 0 0 34px rgba(16, 185, 129, 0.32); }
+      0%, 100% { box-shadow: 0 0 0 0 rgb(var(--ac-500) / 0.35), 0 0 24px rgb(var(--ac-500) / 0.18); }
+      50% { box-shadow: 0 0 0 3px rgb(var(--ac-400) / 0.45), 0 0 34px rgb(var(--ac-500) / 0.32); }
     }
     .active-prayer-glow {
       animation: pulseGlow 2.6s ease-in-out infinite;
@@ -49,7 +70,7 @@
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
     ::-webkit-scrollbar-thumb { background: rgba(51, 65, 85, 0.9); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.7); }
+    ::-webkit-scrollbar-thumb:hover { background: rgb(var(--ac-500) / 0.7); }
     #donation-banner.qr-collapsed { padding-top: 0.4rem; padding-bottom: 0.4rem; }
     .qr-collapsed .qr-box, .qr-collapsed .qr-extra { display: none; }
     .qr-collapsed #btn-toggle-qr { position: static; }
@@ -88,6 +109,9 @@
     #slide-viewer.is-open { display: block; }
     #slide-viewer img { width: 100%; height: 100%; object-fit: contain; }
     #btn-close-slide { position: absolute; top: 0.75rem; right: 0.75rem; padding: 0.4rem 0.9rem; border-radius: 0.75rem; background: rgba(0,0,0,0.6); color: #fff; border: 1px solid rgba(255,255,255,0.4); cursor: pointer; }
+    [stroke="#10b981"] { stroke: rgb(var(--ac-500)); }
+    [stroke="#34d399"] { stroke: rgb(var(--ac-400)); }
+    circle[fill="#10b981"] { fill: rgb(var(--ac-500)); }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full overflow-x-hidden select-none flex flex-col items-center justify-start lg:justify-center p-2 lg:p-3">
@@ -101,7 +125,7 @@
   </div>
   <!-- Adhan Alert Fullscreen Overlay -->
   <div id="adhan-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
-    <div class="w-full max-w-lg rounded-3xl border-2 border-emerald-400 bg-gradient-to-b from-emerald-950 via-slate-900 to-slate-950 p-8 text-center shadow-[0_0_60px_rgba(16,185,129,0.45)] space-y-4">
+    <div class="w-full max-w-lg rounded-3xl border-2 border-emerald-400 bg-gradient-to-b from-emerald-950 via-slate-900 to-slate-950 p-8 text-center shadow-[0_0_60px_rgb(var(--ac-500)_/_0.45)] space-y-4">
       <div class="text-5xl animate-bounce">🕌</div>
       <div class="text-sm uppercase tracking-widest text-emerald-300 font-semibold">เข้าเวลาละหมาดแล้ว</div>
       <h2 id="adhan-overlay-title" class="text-4xl sm:text-5xl font-extrabold text-white">--</h2>
@@ -166,7 +190,7 @@
         </div>
 
         <!-- Donation / Account QR Banner -->
-        <div id="donation-banner" class="relative shrink-0 rounded-2xl border border-emerald-400/50 bg-gradient-to-r from-slate-900 via-emerald-950/80 to-slate-900 px-4 py-3 lg:px-5 lg:py-3.5 flex items-center justify-between gap-4 shadow-[0_0_25px_rgba(16,185,129,0.2)]">
+        <div id="donation-banner" class="relative shrink-0 rounded-2xl border border-emerald-400/50 bg-gradient-to-r from-slate-900 via-emerald-950/80 to-slate-900 px-4 py-3 lg:px-5 lg:py-3.5 flex items-center justify-between gap-4 shadow-[0_0_25px_rgb(var(--ac-500)_/_0.2)]">
           <div class="flex items-center gap-4 lg:gap-5 min-w-0">
             <div class="qr-box w-28 h-28 sm:w-32 sm:h-32 xl:w-36 xl:h-36 rounded-2xl bg-white p-2.5 shrink-0 shadow-[0_0_24px_rgba(255,255,255,0.25)] border-2 border-emerald-300 flex items-center justify-center overflow-hidden">
               <img id="qr-img" src="" alt="QR บัญชีมัสยิด" class="w-full h-full object-contain" />
@@ -219,7 +243,7 @@
 
         <!-- Dates + Analog SVG Clock + Digital Clock -->
         <div class="clock-main flex flex-col gap-2.5">
-          <div class="rounded-2xl bg-gradient-to-r from-slate-950/90 via-emerald-950/50 to-slate-950/90 border border-emerald-400/50 px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-[0_0_28px_rgba(16,185,129,0.18)]">
+          <div class="rounded-2xl bg-gradient-to-r from-slate-950/90 via-emerald-950/50 to-slate-950/90 border border-emerald-400/50 px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-[0_0_28px_rgb(var(--ac-500)_/_0.18)]">
             <svg id="analog-clock" viewBox="0 0 100 100" class="w-16 h-16 lg:w-20 lg:h-20 shrink-0 drop-shadow-md">
               <circle cx="50" cy="50" r="46" fill="#0f172a" stroke="#10b981" stroke-width="3" />
               <g id="clock-ticks" stroke="#64748b" stroke-width="1.5"></g>
@@ -230,7 +254,7 @@
             </svg>
             <div class="clock-time-box flex-1 text-right min-w-0">
               <div class="text-[11px] lg:text-xs uppercase tracking-widest text-emerald-300 font-semibold mb-0.5">เวลาปัจจุบัน</div>
-              <div id="digital-clock" class="text-4xl sm:text-5xl xl:text-7xl font-extrabold font-mono text-white tracking-wider leading-none drop-shadow-[0_0_18px_rgba(52,211,153,0.45)]">--:--<span class="text-2xl sm:text-3xl xl:text-4xl text-emerald-300 font-bold ml-1">:00</span></div>
+              <div id="digital-clock" class="text-4xl sm:text-5xl xl:text-7xl font-extrabold font-mono text-white tracking-wider leading-none drop-shadow-[0_0_18px_rgb(var(--ac-400)_/_0.45)]">--:--<span class="text-2xl sm:text-3xl xl:text-4xl text-emerald-300 font-bold ml-1">:00</span></div>
             </div>
           </div>
 
@@ -384,6 +408,18 @@
             <label class="block text-xs text-slate-400 mb-1">โลโก้มัสยิด (URL รูปภาพ)</label>
             <input id="cfg-logo-url" type="text" placeholder="เว้นว่างเพื่อใช้ไอคอนเริ่มต้น" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-white outline-none focus:border-emerald-500" />
           </div>
+        </div>
+
+        <!-- โทนสี -->
+        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-2">
+          <label for="cfg-theme" class="block font-semibold text-emerald-300">🎨 เปลี่ยนโทนสี</label>
+          <select id="cfg-theme" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2">
+            <option value="emerald">เขียว (ค่าเริ่มต้น)</option>
+            <option value="blue">น้ำเงิน</option>
+            <option value="cyan">ฟ้าคราม</option>
+            <option value="violet">ม่วง</option>
+            <option value="rose">แดงกุหลาบ</option>
+          </select>
         </div>
 
         <!-- 2. Iqamah Offsets & Jumuah -->
@@ -680,6 +716,7 @@
       eventTitle: '',
       eventDate: '',
       eventBlink: false,
+      theme: 'emerald',
       demoTime: ''
     };
 
@@ -1011,6 +1048,7 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
     }
 
     function applyStaticConfigToUI() {
+      applyTheme(config.theme);
       document.getElementById('mosque-name-th').textContent = config.mosqueTh;
       document.getElementById('mosque-name-ar').textContent = config.mosqueAr;
       document.getElementById('location-badge').textContent = `📍 ${config.cityLabel}`;
@@ -1357,6 +1395,7 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
         document.getElementById('cfg-event-days').value = daysLeft !== null && daysLeft >= 0 ? daysLeft : '';
         document.getElementById('cfg-event-title').value = config.eventTitle || '';
         document.getElementById('cfg-event-blink').checked = !!config.eventBlink;
+        document.getElementById('cfg-theme').value = config.theme || 'emerald';
         updateTickerSpeedPreview(speedVal);
 
         selectCity(config.lat, config.lng, config.cityLabel);
@@ -1791,6 +1830,8 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
         config.eventDate = eventDateFromDays(document.getElementById('cfg-event-days').value);
         config.eventTitle = document.getElementById('cfg-event-title').value.trim();
         config.eventBlink = document.getElementById('cfg-event-blink').checked;
+
+        config.theme = document.getElementById('cfg-theme').value;
 
         const savedServer = await saveConfig();
         if (!savedServer) return; // เปิดหน้าตั้งค่าค้างไว้
