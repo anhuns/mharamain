@@ -79,7 +79,7 @@
     :root:-webkit-full-screen #poster-img { object-fit: contain; }
     @media (display-mode: fullscreen) { #poster-img { object-fit: contain; } }
     /* ย่อส่วนนาฬิกา: เหลือเวลาปัจจุบันและเวลานับถอยหลัง */
-    .clock-collapsed #clock-panel > :not(#btn-toggle-clock):not(.clock-main):not(.countdown-box):not(#event-box),
+    .clock-collapsed #clock-panel > :not(#btn-toggle-clock):not(.clock-main):not(.countdown-box):not(#event-box):not(#sunrise-box),
     .clock-collapsed .clock-main > :not(:first-child),
     .clock-collapsed #analog-clock { display: none; }
     .clock-collapsed #clock-panel { padding: 0.6rem; }
@@ -101,6 +101,8 @@
       #clock-panel .clock-time-box #digital-clock span { font-size: 0.5em; margin-left: 0; }
     }
     .clock-collapsed .clock-main > div:first-child { padding-left: 0.4rem; padding-right: 0.4rem; }
+    #sunrise-box { display: none; }
+    .clock-collapsed #sunrise-box { display: flex; }
     #event-box { display: none; }
     .clock-collapsed #event-box.has-event { display: block; }
     #event-days.is-blinking { animation: event-blink 1.2s steps(1, end) infinite; }
@@ -285,6 +287,12 @@
             <span>•</span>
             <span>อิกอมะฮ์ <strong id="next-iqamah-time" class="text-amber-300">--:--</strong></span>
           </div>
+        </div>
+
+        <!-- เวลาชูรูก (แสดงตอนย่อนาฬิกา) -->
+        <div id="sunrise-box" class="rounded-2xl border border-amber-400/40 bg-slate-950/70 px-3 py-2 items-center justify-center gap-3">
+          <span class="text-sm lg:text-lg font-semibold text-amber-200">🌄 ชูรูก</span>
+          <span id="sunrise-box-time" class="font-mono font-extrabold text-2xl lg:text-4xl text-amber-300">--:--</span>
         </div>
 
         <!-- นับถอยหลังกิจกรรม (แสดงตอนย่อนาฬิกา) -->
@@ -1261,6 +1269,7 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
 
     function updateClocksAndCountdown() {
       renderEventCountdown();
+      document.getElementById('sunrise-box-time').textContent = getAdjustedTime('Sunrise');
       const now = getEffectiveNow();
       const h = now.getHours();
       const m = now.getMinutes();
