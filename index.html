@@ -101,6 +101,8 @@
       #clock-panel .clock-time-box #digital-clock span { font-size: 0.5em; margin-left: 0; }
     }
     .clock-collapsed .clock-main > div:first-child { padding-left: 0.4rem; padding-right: 0.4rem; }
+    #mini-time { display: none; }
+    .prayer-vertical #clock-panel #mini-time { display: flex !important; }
     #sunrise-box { display: none; }
     .clock-collapsed #sunrise-box { display: flex; }
     #event-box { display: none; }
@@ -114,6 +116,13 @@
     [stroke="#10b981"] { stroke: rgb(var(--ac-500)); }
     [stroke="#34d399"] { stroke: rgb(var(--ac-400)); }
     circle[fill="#10b981"] { fill: rgb(var(--ac-500)); }
+    /* ตารางละหมาดแนวตั้ง แทนที่ส่วนเวลา */
+    .prayer-vertical #clock-panel > :not(#prayer-cards-grid):not(#mini-time) { display: none !important; }
+    .prayer-vertical #clock-panel #prayer-cards-grid { grid-template-columns: 1fr; grid-auto-rows: 1fr; flex: 1; min-height: 0; padding: 0; }
+    @media (min-width: 1024px) {
+      .prayer-vertical #slide-col { grid-column: span 9 / span 9; }
+      .prayer-vertical #clock-panel { grid-column: span 3 / span 3; overflow-y: auto; }
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full overflow-x-hidden select-none flex flex-col items-center justify-start lg:justify-center p-2 lg:p-3">
@@ -154,6 +163,7 @@
         <span>⚙️</span>
         <span>ตั้งค่า</span>
       </button>
+      <button id="btn-prayer-vertical" type="button" aria-pressed="false" class="flex items-center gap-1 rounded-xl bg-slate-950/80 hover:bg-slate-800 text-slate-200 border border-slate-700/80 px-2.5 py-1.5 text-xs font-semibold cursor-pointer">↕️ แนวตั้ง</button>
       <button id="btn-show-slide" type="button" class="flex items-center gap-1 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-400/60 px-2.5 py-1.5 text-xs font-semibold cursor-pointer">🖼️ Show Slide</button>
       <button id="btn-fullscreen" type="button" class="flex items-center gap-1 rounded-xl bg-slate-950/80 hover:bg-slate-800 text-slate-200 border border-slate-700/80 px-2.5 py-1.5 text-xs font-medium backdrop-blur-md transition cursor-pointer shadow-lg" title="เต็มจอ (Fullscreen)">
         <span>⛶</span>
@@ -287,6 +297,11 @@
             <span>•</span>
             <span>อิกอมะฮ์ <strong id="next-iqamah-time" class="text-amber-300">--:--</strong></span>
           </div>
+        </div>
+
+        <!-- เวลาปัจจุบันเล็ก (แสดงตอนตารางแนวตั้ง) -->
+        <div id="mini-time" class="shrink-0 rounded-2xl border border-emerald-400/40 bg-slate-950/70 px-3 py-1.5 items-center justify-center">
+          <span id="mini-time-value" class="font-mono font-extrabold text-3xl lg:text-5xl text-white leading-none">--:--:--</span>
         </div>
 
         <!-- เวลาชูรูก (แสดงตอนย่อนาฬิกา) -->
@@ -1269,6 +1284,7 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
 
     function updateClocksAndCountdown() {
       renderEventCountdown();
+      document.getElementById('mini-time-value').textContent = getEffectiveNow().toTimeString().slice(0, 8);
       document.getElementById('sunrise-box-time').textContent = getAdjustedTime('Sunrise');
       const now = getEffectiveNow();
       const h = now.getHours();
@@ -1679,6 +1695,25 @@ function triggerAdhanAlert(prayerLabel, prayerAr = '', adhanTime = '', forcePlay
       });
       document.addEventListener('fullscreenchange', () => {
         if (!document.fullscreenElement && viewerStartedFullscreen) closeViewer();
+      });
+
+      // สลับตารางละหมาด แนวนอน/แนวตั้ง
+      const prayerGrid = document.getElementById('prayer-cards-grid');
+      const sidePanel = document.getElementById('clock-panel');
+      const mainSection = sidePanel.parentElement;
+      const verticalBtn = document.getElementById('btn-prayer-vertical');
+      const setPrayerVertical = (vertical) => {
+        mainSection.classList.toggle('prayer-vertical', vertical);
+        if (vertical) sidePanel.appendChild(prayerGrid);
+        else mainSection.after(prayerGrid);
+        verticalBtn.textContent = vertical ? '↔️ แนวนอน' : '↕️ แนวตั้ง';
+        verticalBtn.setAttribute('aria-pressed', String(vertical));
+      };
+      try { setPrayerVertical(localStorage.getItem('prayerVertical') === '1'); } catch (e) {}
+      verticalBtn.addEventListener('click', () => {
+        const vertical = !mainSection.classList.contains('prayer-vertical');
+        setPrayerVertical(vertical);
+        try { localStorage.setItem('prayerVertical', vertical ? '1' : '0'); } catch (e) {}
       });
 
       document.getElementById('btn-prev-slide').addEventListener('click', () => {
